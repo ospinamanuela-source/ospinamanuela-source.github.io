@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hormona prototype</title>
+<meta name="description" content="Interactive prototype of Hormona, a hormone health assistant, by Manuela Ospina.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=DM+Sans:wght@400;500;700&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, calm, a wise older sister; never clinical, never cute
+   IDEA: a pocket garden-journal for her hormones, with the moon as her cycle
+   PICTURE: her soft 3D avatar with the cycle moon orbiting, inside a real phone
+   COLOUR and TYPE: terracotta + sage on clay paper by day, plum night + moon gold at night; Fraunces, DM Sans, Caveat accents
+   LAYOUT: phone simulator centred, build notes for the engineer beside it on wide screens */
+:root{color-scheme:light dark;--bg:light-dark(#EADFD0,#170F1D);--paper:light-dark(#F7F0E6,#241A2C);--card:light-dark(#FFFBF5,#33263D);--ink:light-dark(#3B2A22,#F2EADF);--soft:light-dark(#735E52,#C7B6CE);--line:light-dark(#E4D4C1,#46364F);--terra:light-dark(#A9502F,#E39072);--terra-bg:light-dark(#F5DED3,#4A2F33);--on-terra:light-dark(#FFF8F0,#241A2C);--sage:light-dark(#56664A,#AFC09A);--sage-bg:light-dark(#DCE3D0,#2F3B2C);--gold:#E2B871;--plum:#2B1F33}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:500;margin:0;line-height:1.1}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--terra);outline-offset:2px}
+.wrap{display:flex;gap:40px;justify-content:center;align-items:flex-start;padding:28px 16px}
+.intro{max-width:330px;padding-top:18px}
+.intro h1{font-size:40px;text-wrap:balance}
+.intro .hand{font-family:Caveat,cursive;font-size:24px;color:var(--terra)}
+.notes{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;font-size:14px}
+.notes h3{font-size:18px;margin-bottom:6px}
+.notes ul{margin:6px 0 0;padding-left:18px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.phone{width:390px;height:min(840px,calc(100vh - 56px));min-height:640px;border-radius:46px;background:var(--paper);border:10px solid #241A20;position:relative;overflow:hidden;flex:none}
+.scr{position:absolute;inset:0 0 82px;overflow-y:auto;padding:22px 18px 28px}
+.nav{position:absolute;left:0;right:0;bottom:0;height:82px;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:flex-start;padding-top:8px}
+.nav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--soft);min-width:58px;min-height:48px;position:relative}
+.nav button.on{color:var(--terra);font-weight:700}
+.nav .mic{width:62px;height:62px;border-radius:50%;background:var(--terra);color:var(--on-terra);margin-top:-26px;border:5px solid var(--paper);justify-content:center}
+.nav sup{position:absolute;top:-4px;right:2px;font-size:9px;background:var(--sage-bg);color:var(--sage);border-radius:6px;padding:0 4px}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px}
+.hand{font-family:Caveat,cursive;font-size:21px;color:var(--terra);line-height:1}
+.muted{color:var(--soft);font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.p-terra{background:var(--terra-bg);color:var(--terra)}.p-sage{background:var(--sage-bg);color:var(--sage)}.p-gold{background:light-dark(#F6E7C8,#4A3D26);color:light-dark(#7A5715,#F0D39A)}.p-line{border:1px solid var(--line);color:var(--soft)}
+.btn{border:0;border-radius:999px;min-height:44px;padding:0 18px;font-weight:700;background:var(--terra);color:var(--on-terra)}
+.btn.ghost{background:transparent;border:1.5px solid var(--terra);color:var(--terra)}
+.btn.sage{background:var(--sage);color:light-dark(#FBF8F2,#1C2418)}
+.btn.sm{min-height:36px;padding:0 14px;font-size:13px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:38px;padding:0 14px;font-size:13px}
+.chip.on{background:var(--terra);border-color:var(--terra);color:var(--on-terra);font-weight:700}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.box{border:0;text-align:left;border-radius:22px;padding:16px;min-height:118px;display:flex;flex-direction:column;justify-content:space-between;background:var(--card);border:1px solid var(--line)}
+.box h3{font-size:19px}
+.box.terra{background:var(--terra);color:var(--on-terra);border:0}.box.terra .muted{color:inherit;opacity:.9}
+.box.sage{background:var(--sage-bg);border:0}
+.box.wide{grid-column:span 2;min-height:84px}
+.stage{font-size:10px;font-weight:700;letter-spacing:.3px;border-radius:6px;padding:2px 6px;background:var(--sage-bg);color:var(--sage);align-self:flex-start}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.back{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
+.hey{width:100%;border:0;border-radius:22px;background:var(--plum);color:#F2EADF;padding:14px 16px;text-align:left;display:flex;align-items:center;gap:12px}
+.hey .dot{width:38px;height:38px;border-radius:50%;background:var(--gold);color:var(--plum);display:grid;place-items:center;flex:none}
+.msg{max-width:86%;padding:10px 14px;border-radius:18px;font-size:14px}
+.me{align-self:flex-end;background:var(--terra);color:var(--on-terra);border-bottom-right-radius:6px}
+.her{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+.sorted{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.field{width:100%;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 14px;font-size:16px}
+.vf{height:210px;border-radius:24px;background:#1E1622;position:relative;display:grid;place-items:center;color:#E9DCCB;font-size:13px;overflow:hidden}
+.vf i{position:absolute;width:34px;height:34px;border:3px solid var(--gold)}
+.ing{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.ing:last-child{border:0}
+.ph{aspect-ratio:3/4;border-radius:14px;background:var(--sage-bg);background-size:cover;background-position:center;display:grid;place-items:center;font-size:11px;color:var(--sage);border:0}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.steps{display:flex;flex-direction:column;gap:0}
+.step{display:flex;gap:12px;padding-bottom:14px;position:relative}
+.step b{width:22px;height:22px;border-radius:50%;flex:none;border:2px solid var(--line);background:var(--card)}
+.step.done b{background:var(--sage);border-color:var(--sage)}
+.step.now b{border-color:var(--terra);background:var(--terra-bg)}
+.dots{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:5px}
+.dots span{aspect-ratio:1;border-radius:50%}
+.toast{position:absolute;left:16px;right:16px;bottom:96px;background:var(--plum);color:#F2EADF;border-radius:16px;padding:12px 14px;font-size:13px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+.sample{font-size:11px;color:var(--soft);text-align:center;margin-top:10px}
+.logo{display:inline-flex;align-items:center;gap:8px}.logo b{font-family:Fraunces,serif;font-weight:600;letter-spacing:-.5px;color:var(--ink)}
+.sel{border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:34px;padding:0 10px;font-size:12px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:90px}.bars div{flex:1;border-radius:6px 6px 2px 2px;background:var(--sage)}
+.hero{border-radius:24px;display:grid;place-items:center;overflow:hidden}
+@media(max-width:900px){.intro{display:none}.wrap{padding:0}}
+@media(max-width:600px){.phone{width:100%;height:100dvh;min-height:0;border:0;border-radius:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.orbit{transform-origin:100px 100px;animation:orbit 40s linear infinite}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="intro">
+    <div id="brand"></div>
+    <div class="hand" style="margin-top:8px">your portable women's health world</div>
+    <p class="muted">Interactive prototype. Stage 1 works end to end; Stages 2 and 3 are clickable previews of where Hormona is going. All people, products and numbers are sample data, and Hormona does not diagnose.</p>
+    <p style="margin-top:14px"><a href="../#hormona" style="color:var(--terra);font-weight:700">← Back to Manuela's portfolio</a></p>
+    <div class="legend"><span class="pill p-terra">Stage 1 · build now</span><span class="pill p-sage">Stage 2 · care</span><span class="pill p-gold">Stage 3 · circle</span></div>
+    <div class="notes" id="notes"></div>
+  </aside>
+  <div class="phone"><div class="scr" id="scr"></div><nav class="nav" id="nav"></nav><div class="toast" id="toast"></div></div>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const I={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',leaf:'<path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15M5 19l7-7"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',people:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 2 6 5.5"/>',back:'<path d="M15 5l-7 7 7 7"/>',scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/>',send:'<path d="M5 12h14M13 6l6 6-6 6"/>'};
+const ico=(n,s=22)=>`<svg class="ico" style="width:${s}px;height:${s}px" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+
+const CAT={skin:['Skin symptoms','Symptoms log'],hair:['Hair symptoms','Symptoms log'],energy:['Energy','Symptoms log'],mood:['Mood','Symptoms log'],pain:['Pain and cramps','Symptoms log'],period:['Period','Cycle tracker'],sleep:['Sleep','Wearables data'],food:['Foods','Foods routine'],workout:['Workouts','Workouts routine'],skincare:['Skin care','Skin care routine'],haircare:['Hair care','Hair care routine'],digestion:['Digestion','Symptoms log'],cravings:['Cravings','Symptoms log'],note:['Note','Notes']};
+const S={screen:'home',hist:[],profile:{name:'Sofia',age:29,city:'Brooklyn, NY',conditions:['PCOS'],cycleDay:18,cycleLen:29},
+avatar:{skin:1,hair:'waves',hairColor:1,top:0},flow:null,
+logs:[{d:'Today',cat:'skin',t:'Two spots on chin',src:'Hey Hormona'},{d:'Yesterday',cat:'energy',t:'Low energy after 6h sleep',src:'Oura + Hey Hormona'},{d:'Nov 26',cat:'pain',t:'Cramps · mild',src:'Manual'},{d:'Nov 24',cat:'cravings',t:'Sugar · moderate · evenings',src:'Manual'}],lg:{cat:'skin',sev:'Mild',tag:null,note:''},csrc:'clue',devSel:'oura',prof:0,
+routines:{skincare:{name:'Skin care',items:[{t:'Gentle gel cleanser',done:true},{t:'Vitamin C serum',done:true},{t:'Mineral SPF 30',done:false}],photos:[]},haircare:{name:'Hair care',items:[{t:'Sulfate-free shampoo, 3x a week',done:false},{t:'Scalp oil on Sundays',done:false}],photos:[]},food:{name:'Foods',items:[{t:'Breakfast: eggs, spinach, toast',done:true},{t:'Magnesium at night',done:false}],photos:[]},workout:{name:'Workouts',items:[{t:'Morning walk, 30 min',done:true},{t:'Strength class, Thu',done:false}],photos:[]}},
+devices:{apple:true,oura:true,clue:true,whoop:false,eight:false,garmin:false},
+saved:[],report:0,chat:[{who:'her',t:"Hi Sofia. Tell me anything: how you feel, what you ate, a product you're curious about. I'll put it where it belongs."}],
+product:null,alts:false,careTab:'doctors',booked:null,slot:null,records:[{n:'Annual physical 2025.pdf'},{n:'Pelvic ultrasound 2024.pdf'}],learn:true,prefs:['Walking buddies','PCOS friends'],hi:{},journey:[],ai:null};
+const DEV={apple:['Apple Health','Cycle, steps, sleep'],oura:['Oura','Sleep, HRV, temperature'],clue:['Clue','Period and cycle'],whoop:['WHOOP','Recovery, strain'],eight:['Eight Sleep','Sleep stages, bed temp'],garmin:['Garmin','Workouts, heart rate']};
+const DEVREAD={apple:['Period and cycle logs','Sleep','Steps','Resting heart rate','Workouts'],oura:['Sleep stages and duration','HRV','Resting heart rate','Body temperature trend','Readiness'],clue:['Period dates','Cycle length','Symptoms logged in Clue'],whoop:['Recovery','HRV','Strain','Sleep'],eight:['Sleep stages','Bed temperature','Heart rate during sleep'],garmin:['Workouts','Heart rate','Stress','Sleep']};
+const SLEEP=[7.2,5.8,6.4,7.5,6.1,8.0,7.1],SLEEPSRC=['apple','oura','whoop','eight','garmin'],CYCSRC=['apple','oura','clue'];
+const SYM=['skin','hair','energy','mood','pain','digestion','cravings','sleep','period'];
+const TAGS={skin:['Breakout','Oily','Dry patches','Redness'],hair:['Shedding','Oily scalp','Dry ends','Itchy scalp'],energy:['Tired','Afternoon crash','Wired','Brain fog'],mood:['Anxious','Low','Irritable','Calm'],pain:['Cramps','Headache','Breast tenderness','Back pain'],digestion:['Bloating','Constipation','Nausea'],cravings:['Sugar','Salty','Carbs'],sleep:['Hard to fall asleep','Woke up at night','Vivid dreams'],period:['Spotting','Light','Medium','Heavy']};
+const PEOPLE=[{n:'Camila',age:31,hood:'Bushwick, Brooklyn',av:{skin:2,hair:'curls',hairColor:0,top:1},moment:['PCOS','Morning walker'],about:'Product designer, new-ish to New York. Diagnosed with PCOS last year and figuring out what actually helps.',likes:['Morning walks','Pilates','Farmers markets','Cooking','Podcasts'],plans:['Sunday walk and coffee','Cooking night','Pilates class'],looking:'Walking buddies and someone to swap recipes with',health:'PCOS',circles:['PCOS Circle NYC','Morning movers'],scenes:['Prospect Park walk','Market Sundays']},
+{n:'Priya',age:34,hood:'Astoria, Queens',av:{skin:3,hair:'bun',hairColor:0,top:2},moment:['4 months postpartum','Yoga'],about:'Architect on maternity leave with a very loud, very sweet baby. Missing adult conversation.',likes:['Yoga','Stroller walks','Design museums','Chai'],plans:['Stroller walk','Coffee and baby','Museum morning'],looking:'A coffee-and-stroller crew nearby',health:'Postpartum',circles:['Postpartum, 0 to 12 months'],scenes:['Astoria Park','Sunday chai']},
+{n:'Hannah',age:37,hood:'Upper West Side',av:{skin:0,hair:'bob',hairColor:3,top:0},moment:['Thinking about egg freezing','Single and 35+'],about:'Lawyer, runner, aunt of three. Researching egg freezing and would love to hear from women who did it.',likes:['Running','Book club','Wine bars','Travel'],plans:['Central Park run','Book club','Dinner out'],looking:'Honest conversations and running partners',health:'Egg freezing',circles:['Freezing my eggs','Single and 35+'],scenes:['Reservoir run','Book club night']}];
+const DEVDATA={apple:'8,412 steps today · cycle synced',oura:'Sleep 6h10 · HRV 38 ms · temp +0.3°C',clue:'Period expected in 11 days',whoop:'Recovery 54% · strain 9.8',eight:'Deep sleep 1h05 · bed 68°F',garmin:'Last run 4.2 km'};
+
+const PRODUCTS=[
+{id:'glow',name:'Daily Glow Moisturizer',kind:'Face cream',into:'skincare',verdict:['2 to watch for you','p-terra'],
+ plain:'A light daily cream. It hydrates well thanks to niacinamide and glycerin, but it uses an undisclosed fragrance blend and a paraben preservative.',
+ you:'With your PCOS and the chin breakouts you logged this week, the fragrance may irritate already-reactive skin. Not a hard no; worth a 4-week swap test.',
+ ings:[['Fragrance (parfum)','watch','Undisclosed blend; some components are studied as hormone disruptors'],['Propylparaben','watch','Preservative; use restricted in the EU'],['Niacinamide','good','Calms redness and supports the skin barrier'],['Glycerin','good','Draws water into the skin']],
+ alts:['Fragrance-free gel cream','Niacinamide barrier lotion','Squalane light moisturizer']},
+{id:'balm',name:'Coconut Night Balm',kind:'Night balm',into:'skincare',verdict:['Not ideal for you','p-terra'],
+ plain:'A rich overnight balm built on coconut oil and shea. Very nourishing for dry skin.',
+ you:'Because of your PCOS-related breakouts, this heavy, pore-clogging base doesn\'t look like a good fit for your face. It could work on dry hands or elbows.',
+ ings:[['Coconut oil','watch','Rich oil that can clog pores in acne-prone skin'],['Shea butter','neutral','Nourishing; fine for most skin'],['Tocopherol','good','Vitamin E, an antioxidant']],
+ alts:['Oil-free night gel','Ceramide night cream','Lightweight squalane']},
+{id:'shampoo',name:'Volume Boost Shampoo',kind:'Shampoo',into:'haircare',verdict:['1 to watch','p-gold'],
+ plain:'A strong cleansing shampoo for volume. It foams a lot and uses a preservative that slowly releases formaldehyde.',
+ you:'You logged more shedding this month. Nothing here causes shedding, but a gentler, sulfate-free wash is kinder to the scalp while you look into it with your doctor.',
+ ings:[['Sodium lauryl sulfate','neutral','Strong cleanser; can dry the scalp'],['DMDM hydantoin','watch','Formaldehyde-releasing preservative'],['Panthenol','good','Conditions and adds shine']],
+ alts:['Sulfate-free gentle shampoo','Scalp-care clarifying wash']},
+{id:'pads',name:'Calm Cycle Cotton Pads',kind:'Period care',into:null,verdict:['Nothing to highlight','p-sage'],
+ plain:'Organic cotton pads with no added fragrance or lotion.',
+ you:'Nothing to highlight with what you have shared with Hormona so far.',
+ ings:[['Organic cotton','good','Breathable, no additives'],['Polyethylene backing','neutral','Standard leak barrier']],alts:[]}];
+const LOCAL={fragrance:['watch','Undisclosed blend; often irritating'],parfum:['watch','Undisclosed blend; often irritating'],paraben:['watch','Preservative family; some are restricted in the EU'],'coconut oil':['watch','Can clog pores in acne-prone skin'],niacinamide:['good','Calms redness, supports the barrier'],glycerin:['good','Hydrates'],'hyaluronic':['good','Hydrates'],retinol:['neutral','Helpful for acne; avoid if pregnant'],'salicylic':['good','Unclogs pores'],oxybenzone:['watch','Sunscreen filter studied for hormone activity'],'sodium lauryl':['neutral','Strong cleanser'],dmdm:['watch','Formaldehyde-releasing preservative'],phthalate:['watch','Studied as a hormone disruptor'],triclosan:['watch','Studied as a hormone disruptor'],squalane:['good','Light, non-clogging moisture']};
+
+const sampleP=(window.claude&&claude.use)?claude.use('sample').catch(()=>null):Promise.resolve(null);
+async function ask(prompt){const s=await sampleP;if(!s)return null;try{const r=await s(prompt,{modelTier:'quick'});const m=(r.text||'').match(/\{[\s\S]*\}/);return m?JSON.parse(m[0]):null}catch(e){return null}}
+const ctx=()=>`User profile: ${S.profile.name}, ${S.profile.age}, ${S.profile.city}. Conditions: ${S.profile.conditions.join(', ')}. Cycle day ${S.profile.cycleDay} of ~${S.profile.cycleLen} (luteal). Connected: ${Object.keys(S.devices).filter(k=>S.devices[k]).map(k=>DEV[k][0]+' ('+DEVDATA[k]+')').join('; ')}. Routines: ${Object.values(S.routines).map(r=>r.name+': '+r.items.map(i=>i.t).join(', ')).join(' | ')}. Recent logs: ${S.logs.slice(0,8).map(l=>l.d+' '+l.cat+': '+l.t).join('; ')}.`;
+
+function localSort(text){const parts=text.split(/[.;!?]|,| and | then /i).map(s=>s.trim()).filter(Boolean);const R=[[/crav/i,'cravings'],[/bloat|constipat|nause|stomach|digest/i,'digestion'],[/break ?out|acne|pimple|spot|skin|rash|oily/i,'skin'],[/hair|shedding|scalp/i,'hair'],[/tired|exhaust|energy|fatigue/i,'energy'],[/sad|anxious|mood|irritable|stress/i,'mood'],[/cramp|pain|headache|bloat/i,'pain'],[/period|bleed|spotting|flow/i,'period'],[/slept|sleep|nap/i,'sleep'],[/ate|eat|lunch|dinner|breakfast|salad|coffee|snack|salmon|quinoa/i,'food'],[/yoga|run|gym|walk|pilates|workout|class|lift/i,'workout'],[/serum|cream|moistur|cleanser|spf|sunscreen/i,'skincare'],[/shampoo|conditioner|hair oil/i,'haircare']];const items=[];for(const p of parts){const hit=R.find(r=>r[0].test(p));if(hit)items.push({cat:hit[1],text:p.charAt(0).toUpperCase()+p.slice(1)})}if(!items.length)items.push({cat:'note',text});return items}
+function apply(items){for(const it of items){const c=CAT[it.cat]?it.cat:'note';if(['food','workout','skincare','haircare'].includes(c))S.routines[c].items.unshift({t:it.text,done:true});else S.logs.unshift({d:'Today',cat:c,t:it.text,src:'Hey Hormona'});if(c==='period'){S.profile.cycleDay=1}}}
+
+async function heyHormona(text){S.chat.push({who:'me',t:text});S.chat.push({who:'her',t:'…',wait:true});render();
+ const prompt=`You are Hormona, a warm, calm women's hormonal health companion inside an app. Never diagnose; suggest a clinician when something sounds urgent or persistent. ${ctx()}\nThe user said: "${text}"\nSort everything she mentioned into categories: skin, hair, energy, mood, pain, digestion, cravings, period, sleep, food, workout, skincare (a product or step in her skin routine), haircare, note. Reply in 1-3 short, kind sentences in English that confirm what you saved and, if useful, connect it to her cycle or data. If she is asking a question, answer it from her data in 2-4 sentences and return "items": []. Return ONLY JSON: {"reply":"...","items":[{"cat":"...","text":"short summary"}]}`;
+ let r=await ask(prompt);S.ai=!!r;
+ if((!r||!Array.isArray(r.items))&&/\?$/.test(text)){r={reply:`From what you've logged so far (${S.logs.slice(0,5).map(l=>l.t.toLowerCase()).join('; ')}), the clearest thread is skin and energy dipping in your luteal phase. Patterns get sharper after two full cycles, so keep logging.`,items:[]}}
+ if(!r||!Array.isArray(r.items)){const items=localSort(text);r={reply:`Got it. I saved ${items.length} ${items.length>1?'things':'thing'} for you. You're on day ${S.profile.cycleDay}, in your luteal phase, when skin and energy dips are common.`,items}}
+ apply(r.items);S.chat.pop();S.chat.push({who:'her',t:r.reply,items:r.items});render();}
+
+async function analyzePaste(text){S.product={id:'paste',name:'Your pasted ingredients',kind:'Analyzing…',verdict:['Reading','p-line'],plain:'Hormona is reading the list…',you:'',ings:[],alts:[],into:'skincare'};S.alts=false;go('result',true);
+ const r=await ask(`You analyze cosmetic ingredient lists for women's hormonal health, in plain friendly English. ${ctx()}\nIngredients: ${text}\nReturn ONLY JSON: {"name":"short product guess","plain":"2 sentences in plain words","you":"1-2 sentences personalized to her conditions and recent logs, or 'Nothing to highlight with what you have shared with Hormona so far.'","ings":[["name","watch|good|neutral","short note"]],"alts":["2-3 generic alternative product types"]}`);
+ if(r&&Array.isArray(r.ings)){S.product={id:'paste',name:r.name||'Your product',kind:'From pasted list',into:'skincare',ings:r.ings.slice(0,14),plain:r.plain,you:r.you,alts:r.alts||[],verdict:[]}}
+ else{const low=text.toLowerCase();const ings=text.split(/,/).map(s=>s.trim()).filter(Boolean).slice(0,14).map(n=>{const k=Object.keys(LOCAL).find(k=>n.toLowerCase().includes(k));return [n,k?LOCAL[k][0]:'neutral',k?LOCAL[k][1]:'No concerns in Hormona\'s list yet']});S.product={id:'paste',name:'Your product',kind:'From pasted list',into:'skincare',ings,plain:'Here is each ingredient in plain words.',you:/coconut|fragrance|parfum/.test(low)?'With your PCOS and recent chin breakouts, the rich oils or fragrance here may not suit your face.':'Nothing to highlight with what you have shared with Hormona so far.',alts:['Fragrance-free option','Non-comedogenic option'],verdict:[]}}
+ const w=S.product.ings.filter(i=>i[1]==='watch').length;S.product.verdict=w?[w+' to watch','p-terra']:['Nothing to highlight','p-sage'];render();}
+
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('show'),2600)}
+function go(s,push=true){if(push)S.hist.push(S.screen);S.screen=s;render();$('#scr').scrollTop=0}
+
+let gid=0;
+function avatar(size=120,orb=true,P=null){const A=P||S.avatar,own=!P;gid++;const g='a'+gid;
+ const SK=[['#F7DCC8','#E0B394'],['#EDC3A2','#C79270'],['#D29A73','#A86E4C'],['#A46C4D','#7A4A33'],['#714836','#4C2E21']][A.skin];
+ const HC=['#2A1B16','#5A3A2A','#94643A','#C9A06A'][A.hairColor];const TOP=[['#C96B4D','#9A4A31'],['#8A9A76','#56664A'],['#E0BC84','#B08A52']][A.top];
+ const skinIss=own&&S.logs.some(l=>l.cat==='skin'),hairIss=own&&S.logs.some(l=>l.cat==='hair'),low=own&&S.logs.slice(0,4).some(l=>l.cat==='energy'),sad=own&&S.logs.slice(0,4).some(l=>l.cat==='mood'||l.cat==='pain');
+ const d=S.profile.cycleDay,ph=d<=5?0:d<=13?1:d<=16?2:3,off=[0,7,99,15][ph];const h=`url(#${g}h)`;
+ const back={waves:`<path d="M58 96C52 44 148 44 142 96C148 132 160 164 150 200H50C40 164 52 132 58 96Z" fill="${h}"/>`,curls:`<g fill="${h}"><circle cx="64" cy="86" r="22"/><circle cx="136" cy="86" r="22"/><circle cx="58" cy="118" r="20"/><circle cx="142" cy="118" r="20"/><circle cx="66" cy="146" r="15"/><circle cx="134" cy="146" r="15"/><circle cx="100" cy="58" r="26"/><circle cx="78" cy="62" r="20"/><circle cx="122" cy="62" r="20"/></g>`,bob:`<path d="M60 100C56 52 144 52 140 100C142 116 142 128 136 138H64C58 128 58 116 60 100Z" fill="${h}"/>`,bun:`<circle cx="100" cy="46" r="19" fill="${h}"/>`}[A.hair];
+ const front={waves:`<path d="M68 96C64 62 84 52 102 54C124 56 136 72 132 98C126 80 112 70 94 72C82 74 72 84 68 96Z" fill="${h}"/>`,curls:`<g fill="${h}"><circle cx="82" cy="66" r="12"/><circle cx="100" cy="61" r="13"/><circle cx="118" cy="66" r="12"/></g>`,bob:`<path d="M68 94C68 66 84 56 100 56C118 56 132 66 132 94C120 80 108 76 96 78C84 80 76 86 68 94Z" fill="${h}"/>`,bun:`<path d="M70 90C70 66 86 58 100 58C116 58 130 66 130 90C122 76 112 70 100 70C88 70 78 76 70 90Z" fill="${h}"/>`}[A.hair];
+ return `<svg viewBox="0 0 200 200" width="${size}" height="${size}" role="img" aria-label="${own?'Your':'Member'} illustrated portrait">
+ <defs><radialGradient id="${g}s" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="${SK[0]}"/><stop offset="1" stop-color="${SK[1]}"/></radialGradient>
+ <linearGradient id="${g}h" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="${HC}" stop-opacity=".82"/><stop offset="1" stop-color="${HC}"/></linearGradient>
+ <radialGradient id="${g}t" cx=".45" cy=".15" r=".9"><stop offset="0" stop-color="${TOP[0]}"/><stop offset="1" stop-color="${TOP[1]}"/></radialGradient>
+ <radialGradient id="${g}a" cx=".5" cy=".5" r=".5"><stop offset=".5" stop-color="#EBC9A6" stop-opacity="${low?.14:.5}"/><stop offset="1" stop-color="#EBC9A6" stop-opacity="0"/></radialGradient></defs>
+ <circle cx="100" cy="100" r="99" fill="url(#${g}a)"/>${back}
+ <path d="M30 200C36 164 66 150 100 150C134 150 164 164 170 200Z" fill="url(#${g}t)"/>
+ <path d="M88 118V152Q100 160 112 152V118Z" fill="${SK[1]}"/><path d="M88 128Q100 140 112 128V120H88Z" fill="#000" opacity=".07"/>
+ <ellipse cx="100" cy="97" rx="30" ry="37" fill="url(#${g}s)"/>${front}
+ <circle cx="71" cy="112" r="2.6" fill="#E2B871"/><circle cx="129" cy="112" r="2.6" fill="#E2B871"/>
+ <path d="M84 89q7-3 13 0M103 89q7-3 13 0" stroke="${HC}" stroke-width="1.6" fill="none" opacity=".55" stroke-linecap="round"/>
+ <path d="M85 99q6 4.5 12 0M103 99q6 4.5 12 0" stroke="#3B2A22" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+ <path d="M100 102q-2.5 7 1.5 9" stroke="${SK[1]}" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+ <circle cx="84" cy="111" r="8" fill="#E08A6E" opacity=".15"/><circle cx="116" cy="111" r="8" fill="#E08A6E" opacity=".15"/>
+ ${sad?'<path d="M93 120q7 1.5 14 0" stroke="#A9503F" stroke-width="2.2" fill="none" stroke-linecap="round"/>':'<path d="M92 118.5q8-2.5 16 0q-8 6-16 0z" fill="#B65A48"/>'}
+ ${skinIss?'<g fill="#C4664A" opacity=".5"><circle cx="107" cy="126" r="1.5"/><circle cx="113" cy="123" r="1.2"/></g>':''}
+ <g transform="translate(126 64) rotate(25)"><path d="M0 0C4-10 14-12 20-10C16-2 8 2 0 0Z" fill="#7C8B6A"/><path d="M0 0C-2-10 4-18 10-20C12-12 8-4 0 0Z" fill="#A3B28E"/></g>
+ ${hairIss?`<g stroke="${HC}" stroke-width="1.3" fill="none" opacity=".6" stroke-linecap="round"><path d="M158 140q6-8 2-16"/><path d="M168 160q5-6 1-12"/></g>`:''}
+ ${orb?`<g class="orbit"><circle cx="100" cy="9" r="11" fill="#E2B871"/><circle cx="${100+off}" cy="9" r="11" fill="${ph===2?'transparent':'#2B1F33'}"/>${ph===0?'<circle cx="100" cy="9" r="11" fill="none" stroke="#E2B871" stroke-width="2"/>':''}</g>`:''}</svg>`}
+function logo(sz=28,word=true){return `<span class="logo"><svg width="${sz}" height="${sz}" viewBox="0 0 64 64" role="img" aria-label="Hormona logo"><circle cx="32" cy="32" r="31" fill="#B4583A"/><path d="M30 13A19 19 0 0 0 30 51A24 24 0 0 1 30 13Z" fill="#F7F0E6"/><path d="M33 46C33 35 39 29 49 28C49 38 43 44 33 46Z" fill="#AFC09A"/><path d="M33 46C37 40 41 35 47 31" stroke="#56664A" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>${word?`<b style="font-size:${Math.round(sz*.82)}px">hormona</b>`:''}</span>`}
+
+const NOTES={
+home:['Stage 1','Home: one conversational entry point plus boxes for each part of her world.',['"Hey Hormona" is the main input; boxes are shortcuts','Avatar reflects her latest logs and cycle phase','Stage 2 and 3 boxes are visible to show the vision']],
+chat:['Stage 1','Hey Hormona: she talks, Hormona sorts.',['Live AI when available (asks Claude), keyword sorter as fallback','Each item is saved to the right category: symptoms, cycle, foods, workouts, routines','Context sent: profile, conditions, cycle day, routines, wearables, recent logs']],
+scan:['Stage 1','Scanner: barcode, label photo or pasted list.',['Camera is simulated; tap a sample product','Pasted ingredients use live AI analysis, with a local ingredient list as fallback','Real build: on-device barcode + OCR, Open Beauty Facts + CosIng']],
+result:['Stage 1','Product analysis in plain words, personalized.',['"Notes for you" uses her conditions and recent logs','Actions: add to routine, save for later, find alternatives','Every flag must link to a citation in the real knowledge graph']],
+routines:['Stage 1','Your routines: categories plus wearables.',['Wearable boxes appear only for connected devices','She can create her own box; Hormona sorts it into an existing one or makes a new one','All routine and wearable data is in the AI context']],
+routine:['Stage 1','One routine with its own photo journey.',['Photos use the file picker (real), stored only in this session','Items can be checked off daily']],
+avatar:['Stage 1','Avatar and cycle: her mirror.',['3D-soft avatar she designs; reflects skin, hair, energy, mood and cycle moon','Period tracked here or synced from Clue, Apple Health, Oura','Rule: the avatar never changes body size or weight']],
+report:['Stage 1','Doctor summary report, ready within 24 hours.',['Drafted by Hormona AI, reviewed by a nurse practitioner','Demo button fast-forwards the 24 hours','Export and share with a clinic']],
+care:['Stage 2','Your doctors and labs.',['Search clinicians by need, book directly','Partner labs with results organized by year','Upload medical history to personalize Hormona, with consent']],
+log:['Stage 1','Log symptoms by tapping.',['For days she would rather not talk','Category, quick details, intensity, note','Saved with source "Manual"']],
+data:['Stage 1','Your data: everything Hormona has tracked.',['Grouped by category with its source (voice, manual, wearable)','She can move any entry to another category','Ask Hormona about any category from here']],
+device:['Stage 1','One wearable, fully transparent.',['Lists exactly what Hormona reads from it','Shows its sleep and cycle data','Cycle can come from a device or be tracked manually']],
+profile:['Stage 3','A Circle profile.',['Illustrated portraits by default; real photos optional','Interests, plans she loves, what she is looking for','Health details only when she chose to share them']],
+circle:['Stage 3','Hormona Circle: women like you, nearby.',['She sets what she looks for in friends and plans','Suggests groups, events and profiles at similar life moments','Verified profiles; health details shared only by choice']]};
+
+function H(){const sc=S.screen;const back=`<button class="back" data-back aria-label="Back">${ico('back',18)}</button>`;
+ if(sc==='home'){const d=S.profile.cycleDay;return `<div class="row between" style="margin-bottom:12px">${logo(26)}<button class="chip" data-go="log">+ Log symptom</button></div><div class="row between"><div><div class="hand">good evening,</div><h1 style="font-size:30px">${esc(S.profile.name)}</h1><div class="muted">Day ${d} · ${d<=5?'Menstrual':d<=13?'Follicular':d<=16?'Ovulation':'Luteal'} phase · period in ~${Math.max(0,S.profile.cycleLen-d)} days</div></div><button data-go="avatar" aria-label="Open your avatar" style="border:0;background:none;padding:0">${avatar(108)}</button></div>
+ <div class="stack" style="margin-top:14px"><button class="hey" data-go="chat"><span class="dot">${ico('mic',20)}</span><span><b style="font-family:Fraunces;font-size:18px;font-weight:500">Hey Hormona</b><br><span style="font-size:13px;opacity:.85">Tell me anything. I'll sort it for you.</span></span></button>
+ <div class="card"><div class="row between"><b style="font-size:14px">Sorted today</b><span class="muted">${S.logs.filter(l=>l.d==='Today').length} logs</span></div>${S.logs.slice(0,3).map(l=>`<div class="row between" style="margin-top:8px;font-size:13px"><span>${esc(l.t)}</span><span class="pill p-sage">${esc(CAT[l.cat]?.[0]||'Note')}</span></div>`).join('')}</div>
+ <div class="grid2"><button class="box terra" data-go="scan"><span class="stage" style="background:rgba(255,255,255,.2);color:inherit">STAGE 1</span><span><h3>Scan and analyze</h3><span class="muted">Products, labels, ingredients</span></span></button>
+ <button class="box sage" data-go="routines"><span class="stage">STAGE 1</span><span><h3>Your routines</h3><span class="muted">Skin, hair, food, workouts, wearables</span></span></button>
+ <button class="box wide" data-go="data"><div class="row between"><span><h3>Your data</h3><span class="muted">${S.logs.length} logs · every category · move or ask</span></span><span class="pill p-sage">Stage 1</span></div></button>
+ <button class="box wide" data-go="report"><div class="row between"><span><h3>Doctor summary report</h3><span class="muted">${['Ready within 24h, reviewed by an NP','Requested · in review','Ready to share'][S.report===2?2:S.report?1:0]}</span></span>${ico('leaf')}</div></button>
+ <button class="box" data-go="care"><span class="stage">STAGE 2</span><span><h3>Doctors and labs</h3><span class="muted">Book, results, history</span></span></button>
+ <button class="box" data-go="circle"><span class="stage" style="background:light-dark(#F6E7C8,#4A3D26);color:light-dark(#7A5715,#F0D39A)">STAGE 3</span><span><h3>Hormona Circle</h3><span class="muted">Women like you, nearby</span></span></button></div></div>`}
+ if(sc==='chat'){return `<div class="top">${back}<div style="flex:1"><h2 style="font-size:22px">Hey Hormona</h2><span class="muted">${S.ai===null?'Talk or type':S.ai?'Live AI':'Demo mode'}</span></div></div>
+ <div class="stack" style="gap:8px">${S.chat.map(m=>`<div class="msg ${m.who==='me'?'me':'her'}">${esc(m.t)}${m.items?`<div class="sorted">${m.items.map(i=>`<span class="pill p-sage">${esc(CAT[i.cat]?.[1]||'Notes')} › ${esc(i.text)}</span>`).join('')}</div>`:''}</div>`).join('')}</div>
+ <div class="row" style="flex-wrap:wrap;gap:6px;margin:14px 0">${["My chin broke out again and I'm exhausted","Salmon and quinoa for lunch, then 30 min yoga","Period started today, cramps are bad","More hair in the shower this week"].map(q=>`<button class="chip" data-say="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+ <form id="chatf" class="row"><input class="field" id="chatin" placeholder="I slept badly and craved sugar all day" aria-label="Message Hormona"><button class="btn" aria-label="Send" style="width:48px;padding:0">${ico('send',20)}</button></form>`}
+ if(sc==='scan'){return `<div class="top">${back}<h2 style="font-size:24px">Scan and analyze</h2></div>
+ <div class="vf"><i style="top:18px;left:18px;border-right:0;border-bottom:0"></i><i style="top:18px;right:18px;border-left:0;border-bottom:0"></i><i style="bottom:18px;left:18px;border-right:0;border-top:0"></i><i style="bottom:18px;right:18px;border-left:0;border-top:0"></i><span>Point at a barcode, the product, or its ingredient list</span></div>
+ <label class="btn ghost" style="display:flex;align-items:center;justify-content:center;margin-top:10px">Upload a label photo<input type="file" accept="image/*" id="labelup" hidden></label>
+ <p class="muted" style="margin:14px 0 6px">Simulated scans: tap a product</p>
+ <div class="stack" style="gap:8px">${PRODUCTS.map(p=>`<button class="card row between" data-prod="${p.id}" style="text-align:left"><span><b>${esc(p.name)}</b><br><span class="muted">${esc(p.kind)}</span></span><span class="pill ${p.verdict[1]}">${esc(p.verdict[0])}</span></button>`).join('')}</div>
+ <p class="muted" style="margin:16px 0 6px">Or paste an ingredient list</p><textarea class="field" id="paste" rows="3" placeholder="Water, glycerin, coconut oil, fragrance, niacinamide…"></textarea><button class="btn sage" id="analyze" style="width:100%;margin-top:8px">Analyze ingredients</button>
+ ${S.saved.length?`<div class="card" style="margin-top:14px"><b>Saved for later</b>${S.saved.map(n=>`<div class="muted">${esc(n)}</div>`).join('')}</div>`:''}`}
+ if(sc==='result'){const p=S.product;return `<div class="top">${back}<span class="muted">Analysis</span></div>
+ <div class="row" style="gap:14px"><div class="ph" style="width:76px;flex:none">product</div><div><h2 style="font-size:24px">${esc(p.name)}</h2><div class="muted">${esc(p.kind)}</div>${p.verdict.length?`<span class="pill ${p.verdict[1]}" style="margin-top:6px">${esc(p.verdict[0])}</span>`:''}</div></div>
+ <div class="stack" style="margin-top:14px"><div class="card"><div class="hand">in plain words</div><p style="margin:6px 0 0">${esc(p.plain)}</p></div>
+ ${p.you?`<div class="card" style="background:var(--terra-bg);border:0"><div class="hand">notes for you</div><p style="margin:6px 0 0">${esc(p.you)}</p></div>`:''}
+ <div class="card">${p.ings.map(i=>`<div class="ing"><span class="pill ${i[1]==='watch'?'p-terra':i[1]==='good'?'p-sage':'p-line'}" style="width:66px;justify-content:center">${i[1]==='watch'?'Watch':i[1]==='good'?'Good':'Neutral'}</span><span><b style="font-size:14px">${esc(i[0])}</b><br><span class="muted">${esc(i[2])}</span></span></div>`).join('')||'<span class="muted">Reading…</span>'}</div>
+ <div class="grid2"><button class="btn" data-act="addroutine">Add to routine</button><button class="btn ghost" data-act="save">Save for later</button></div>
+ <button class="btn sage" data-act="alts">Find alternatives</button>
+ ${S.alts?`<div class="card"><b>Alternatives for you</b>${(p.alts.length?p.alts:['Nothing to swap here']).map(a=>`<div class="row between" style="margin-top:8px"><span>${esc(a)}</span><span class="pill p-sage">0 to watch</span></div>`).join('')}<div class="sample">Sample product types; real build pulls matches from the catalog</div></div>`:''}</div>`}
+ if(sc==='routines'){const wear=[];if(S.devices.oura||S.devices.eight||S.devices.apple)wear.push(['sleep','Sleep','Oura, Eight Sleep, Apple Health']);if(S.devices.whoop||S.devices.garmin)wear.push(['recovery','Recovery','WHOOP, Garmin']);if(S.devices.clue||S.devices.apple)wear.push(['cycle','Cycle','Clue, Apple Health']);
+ return `<div class="top">${back}<h2 style="font-size:24px">Your routines</h2></div>
+ <div class="grid2">${Object.entries(S.routines).map(([k,r],i)=>`<button class="box ${i%3===1?'sage':''}" data-rout="${k}"><span class="muted">${r.items.filter(x=>x.done).length} of ${r.items.length} today</span><h3>${esc(r.name)}</h3></button>`).join('')}
+ <button class="box wide" data-go="wear" style="background:var(--plum);color:#F2EADF;border:0"><h3>Wearables data</h3><span style="font-size:13px;opacity:.85">${Object.keys(S.devices).filter(k=>S.devices[k]).map(k=>DEV[k][0]).join(' · ')||'Connect a device'}</span></button>
+ ${wear.map(w=>`<button class="box" data-go="wear"><span class="muted">From ${esc(w[2])}</span><h3>${w[1]}</h3></button>`).join('')}</div>
+ <div class="card" style="margin-top:14px"><b>Create your own box</b><p class="muted" style="margin:4px 0 8px">Hormona will sort it into a box you have, or make a new one.</p><form id="newbox" class="row"><input class="field" id="boxin" placeholder="Meditation, supplements, nails…"><button class="btn sm">Add</button></form></div>
+ <button class="btn ghost" data-go="avatar" style="width:100%;margin-top:12px">General photo journey</button>`}
+ if(sc==='wear'){return `<div class="top">${back}<h2 style="font-size:24px">Wearables data</h2></div>
+ <div class="card"><div class="row between"><b>Sleep this week</b><span class="muted">from ${S.devices.oura?'Oura':S.devices.eight?'Eight Sleep':S.devices.apple?'Apple Health':'no device'}</span></div><div class="bars" style="margin-top:10px">${SLEEP.map(x=>`<div style="height:${Math.round(x/9*100)}%" title="${x} h"></div>`).join('')}</div><div class="row between muted" style="font-size:11px;margin-top:4px">${['M','T','W','T','F','S','S'].map(x=>`<span>${x}</span>`).join('')}</div><p class="muted" style="margin:6px 0 0">Average ${(SLEEP.reduce((a,b)=>a+b,0)/7).toFixed(1)} h a night</p></div>
+ <button class="card" data-go="avatar" style="width:100%;text-align:left;margin-top:10px"><div class="row between"><b>Cycle</b><span class="pill p-gold">Day ${S.profile.cycleDay}</span></div><span class="muted">${S.csrc==='manual'?'Tracked manually by you':'From '+({clue:'Clue',apple:'Apple Health',oura:'Oura'})[S.csrc]} · change it in You</span></button>
+ <h3 style="margin:16px 0 8px">Sources</h3><div class="stack">${Object.keys(DEV).map(k=>`<div class="card row between"><button data-device="${k}" style="border:0;background:none;text-align:left;padding:0;flex:1"><b>${DEV[k][0]} ›</b><br><span class="muted">${S.devices[k]?esc(DEVDATA[k]):DEV[k][1]}</span></button><button class="btn sm ${S.devices[k]?'sage':'ghost'}" data-dev="${k}">${S.devices[k]?'Connected':'Connect'}</button></div>`).join('')}</div><div class="sample">Sample readings</div>`}
+ if(sc==='device'){const k=S.devSel,on=S.devices[k];return `<div class="top">${back}<h2 style="font-size:24px">${DEV[k][0]}</h2></div>
+ <div class="card"><div class="row between"><b>${on?'Connected':'Not connected'}</b><button class="btn sm ${on?'ghost':''}" data-dev="${k}">${on?'Disconnect':'Connect'}</button></div><p class="muted" style="margin:6px 0 0">${on?esc(DEVDATA[k]):'Connect it to let Hormona read this data.'}</p></div>
+ <div class="card" style="margin-top:10px"><b>What Hormona reads</b>${DEVREAD[k].map(x=>`<div class="row" style="min-height:38px;border-bottom:1px solid var(--line)">${ico('leaf',16)}<span>${x}</span></div>`).join('')}<p class="muted" style="margin:8px 0 0">Read-only. Disconnect anytime and choose whether to delete what was imported.</p></div>
+ ${on&&SLEEPSRC.includes(k)?`<div class="card" style="margin-top:10px"><b>Sleep, last 7 nights</b><div class="bars" style="margin-top:10px">${SLEEP.map(x=>`<div style="height:${Math.round(x/9*100)}%" title="${x} h"></div>`).join('')}</div></div>`:''}
+ ${on&&CYCSRC.includes(k)?`<div class="card" style="margin-top:10px"><div class="row between"><b>Cycle</b><span class="pill p-gold">Day ${S.profile.cycleDay}</span></div><p class="muted" style="margin:6px 0 0">${k==='oura'?'Temperature trend suggests ovulation around day 15.':'Period expected in about '+Math.max(0,S.profile.cycleLen-S.profile.cycleDay)+' days.'}</p><button class="btn sm ghost" data-csrc="${k}" style="margin-top:8px">${S.csrc===k?'Main cycle source':'Use as main cycle source'}</button></div>`:''}<div class="sample">Sample readings</div>`}
+ if(sc==='log'){const L=S.lg;return `<div class="top">${back}<h2 style="font-size:24px">Log a symptom</h2></div>
+ <p class="muted" style="margin-top:0">Rather talk? Tap the mic and tell Hormona.</p>
+ <b>What's going on?</b><div class="row" style="gap:6px;flex-wrap:wrap;margin:8px 0 14px">${SYM.map(c=>`<button class="chip ${L.cat===c?'on':''}" data-lcat="${c}">${esc(CAT[c][0])}</button>`).join('')}</div>
+ <b>Details</b><div class="row" style="gap:6px;flex-wrap:wrap;margin:8px 0 14px">${TAGS[L.cat].map(t=>`<button class="chip ${L.tag===t?'on':''}" data-ltag="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+ <b>How strong?</b><div class="row" style="gap:6px;margin:8px 0 14px">${['Mild','Moderate','Strong'].map(v=>`<button class="chip ${L.sev===v?'on':''}" data-lsev="${v}">${v}</button>`).join('')}</div>
+ <b>Note</b><input class="field" id="lnote" value="${esc(L.note)}" placeholder="Anything else? Optional" style="margin:8px 0 14px">
+ <button class="btn" data-act="savelog" style="width:100%">Save to ${esc(CAT[L.cat][0])}</button>
+ <div class="card" style="margin-top:14px"><div class="row between"><b>Recent</b><button class="chip" data-go="data">See all</button></div>${S.logs.slice(0,4).map(l=>`<div class="row between muted" style="margin-top:6px"><span>${esc(l.t)}</span><span>${esc(l.d)}</span></div>`).join('')}</div>`}
+ if(sc==='data'){const groups=SYM.map(c=>[c,S.logs.map((l,i)=>({...l,i})).filter(l=>l.cat===c)]).sort((a,b)=>b[1].length-a[1].length);return `<div class="top">${back}<h2 style="font-size:24px">Your data</h2></div>
+ <div class="grid2"><div class="card"><div class="muted">Logs</div><h2>${S.logs.length}</h2></div><div class="card"><div class="muted">Connected sources</div><h2>${Object.values(S.devices).filter(Boolean).length}</h2></div></div>
+ <p class="muted" style="margin:12px 0">Everything Hormona has saved, by category. Something in the wrong place? Move it.</p>
+ <div class="stack">${groups.map(([c,ls])=>`<div class="card"><div class="row between"><b>${esc(CAT[c][0])} <span class="muted">${ls.length}</span></b><button class="chip" data-askcat="${c}" style="min-height:32px">Ask Hormona</button></div>${ls.length?ls.map(l=>`<div style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px"><div class="row between"><span style="font-size:14px">${esc(l.t)}</span><span class="muted">${esc(l.d)}</span></div><div class="row between" style="margin-top:4px"><span class="pill p-line">${esc(l.src||'Hey Hormona')}</span><select class="sel" data-move="${l.i}" aria-label="Move to another category"><option value="">Move to…</option>${SYM.filter(x=>x!==c).map(x=>`<option value="${x}">${esc(CAT[x][0])}</option>`).join('')}</select></div></div>`).join(''):`<div class="muted" style="margin-top:4px">Nothing yet</div>`}</div>`).join('')}
+ <div class="card"><div class="row between"><b>Routines</b><button class="chip" data-go="routines">Open</button></div><div class="muted">${Object.values(S.routines).map(r=>esc(r.name)+' ('+r.items.length+')').join(' · ')}</div></div>
+ <div class="card"><div class="row between"><b>Wearables</b><button class="chip" data-go="wear">Open</button></div><div class="muted">${Object.keys(S.devices).filter(k=>S.devices[k]).map(k=>DEV[k][0]).join(' · ')}</div></div></div>`}
+ if(sc==='profile'){const P=PEOPLE[S.prof];return `<div class="top">${back}<span class="muted">Circle profile</span></div>
+ <div class="hero" style="background:var(--terra-bg)">${avatar(220,false,P.av)}</div>
+ <div class="strip" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px">${P.scenes.map((x,i)=>`<div class="ph" style="aspect-ratio:4/3;${i?'':'background:light-dark(#F6E7C8,#4A3D26);color:light-dark(#7A5715,#F0D39A)'}">${esc(x)}</div>`).join('')}</div>
+ <div class="row between" style="margin-top:12px"><div><h2 style="font-size:26px">${P.n}, ${P.age}</h2><span class="muted">${P.hood} · nearby</span></div><span class="pill p-sage">Verified</span></div>
+ <div class="card" style="margin-top:10px"><div class="hand">in a similar moment</div><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${P.moment.map(m=>`<span class="pill p-terra">${m}</span>`).join('')}</div><p class="muted" style="margin:8px 0 0">${P.n} chose to share: ${P.health}</p></div>
+ <div class="card" style="margin-top:10px"><b>About</b><p style="margin:4px 0 0">${P.about}</p></div>
+ <div class="card" style="margin-top:10px"><b>Interests</b><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${P.likes.map(m=>`<span class="pill p-line">${m}</span>`).join('')}</div><b style="display:block;margin-top:10px">Plans she loves</b><div class="muted">${P.plans.join(' · ')}</div><b style="display:block;margin-top:10px">Looking for</b><div class="muted">${P.looking}</div></div>
+ <div class="card" style="margin-top:10px"><b>Circles in common</b><div class="muted">${P.circles.join(' · ')}</div></div>
+ <div class="grid2" style="margin-top:12px"><button class="btn ${S.hi[P.n]?'sage':''}" data-hi="${P.n}">${S.hi[P.n]?'Hello sent':'Say hi'}</button><button class="btn ghost" data-act="invite">Invite to a plan</button></div><div class="sample">Sample member; illustrated portrait by default, photos optional</div>`}
+ if(sc==='routine'){const r=S.routines[S.rout];return `<div class="top">${back}<h2 style="font-size:24px">${esc(r.name)}</h2></div>
+ <div class="card">${r.items.map((x,i)=>`<label class="row" style="min-height:46px;border-bottom:1px solid var(--line)"><input type="checkbox" data-tick="${i}" ${x.done?'checked':''} style="width:20px;height:20px;accent-color:var(--terra)"><span>${esc(x.t)}</span></label>`).join('')}
+ <form id="additem" class="row" style="margin-top:10px"><input class="field" id="itemin" placeholder="Add a step"><button class="btn sm">Add</button></form></div>
+ <div class="row between" style="margin:16px 0 8px"><b>Photo journey</b><span class="muted">Same light, every 2 weeks</span></div>
+ <div class="strip">${r.photos.map(u=>`<div class="ph" style="background-image:url(${u})"></div>`).join('')}<label class="ph" style="cursor:pointer;border:1.5px dashed var(--sage)">+ Add<input type="file" accept="image/*" data-photo="${S.rout}" hidden></label></div>`}
+ if(sc==='avatar'){const A=S.avatar,d=S.profile.cycleDay;const ref=[];if(S.logs.some(l=>l.cat==='skin'))ref.push('Breakouts on the chin');if(S.logs.some(l=>l.cat==='hair'))ref.push('Hair shedding');if(S.logs.slice(0,4).some(l=>l.cat==='energy'))ref.push('Lower energy (softer glow)');if(S.logs.slice(0,4).some(l=>l.cat==='mood'||l.cat==='pain'))ref.push('Tougher day');
+ return `<div class="top">${back}<h2 style="font-size:24px">You, today</h2></div>
+ <div class="hero" style="background:var(--terra-bg);margin-bottom:12px">${avatar(230)}</div>
+ <div class="card"><div class="hand">she's reflecting</div><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px"><span class="pill p-gold">Day ${d} moon</span>${ref.map(x=>`<span class="pill p-terra">${x}</span>`).join('')||'<span class="pill p-sage">Feeling balanced</span>'}</div><p class="muted" style="margin:8px 0 0">Your avatar never changes body size or weight.</p></div>
+ <div class="grid2" style="margin-top:12px"><button class="btn" data-go="log">Log a symptom</button><button class="btn ghost" data-go="data">Your data</button></div>
+ <div class="card" style="margin-top:12px"><b>Your cycle</b><div class="dots" style="margin:10px 0">${Array.from({length:S.profile.cycleLen},(_,i)=>{const n=i+1;const c=n<=5?'var(--terra)':n<=13?'var(--sage-bg)':n<=16?'var(--gold)':'light-dark(#D9C7D8,#4A3A54)';return `<span title="Day ${n}" style="background:${c};${n===d?'outline:2px solid var(--ink);outline-offset:1px':''}"></span>`}).join('')}</div>
+ <div class="row" style="gap:6px;flex-wrap:wrap">${['Light','Medium','Heavy'].map(f=>`<button class="chip ${S.flow===f?'on':''}" data-flow="${f}">${f}</button>`).join('')}</div>
+ <button class="btn" data-act="period" style="width:100%;margin-top:10px">Log period start today</button>
+ <p class="muted" style="margin:12px 0 4px">Cycle data comes from</p><div class="row" style="gap:6px;flex-wrap:wrap">${[['clue','Clue'],['apple','Apple Health'],['oura','Oura'],['manual','I\'ll track it myself']].map(c=>`<button class="chip ${S.csrc===c[0]?'on':''}" data-csrc="${c[0]}">${c[1]}</button>`).join('')}</div></div>
+ <div class="card" style="margin-top:12px"><b>Design your avatar</b>
+ <p class="muted" style="margin:8px 0 4px">Skin</p><div class="row" style="gap:8px">${['#F7DCC8','#EBC1A0','#CF9670','#A06A4C','#6E4634'].map((c,i)=>`<button aria-label="Skin tone ${i+1}" data-av="skin:${i}" style="width:34px;height:34px;border-radius:50%;background:${c};border:${A.skin===i?'3px solid var(--terra)':'1px solid var(--line)'}"></button>`).join('')}</div>
+ <p class="muted" style="margin:10px 0 4px">Hair</p><div class="row" style="gap:6px;flex-wrap:wrap">${['waves','curls','bob','bun'].map(h=>`<button class="chip ${A.hair===h?'on':''}" data-av="hair:${h}">${h[0].toUpperCase()+h.slice(1)}</button>`).join('')}</div>
+ <div class="row" style="gap:8px;margin-top:8px">${['#2E1E18','#5A3A2A','#9A6A3A','#C9A06A'].map((c,i)=>`<button aria-label="Hair color ${i+1}" data-av="hairColor:${i}" style="width:30px;height:30px;border-radius:50%;background:${c};border:${A.hairColor===i?'3px solid var(--terra)':'1px solid var(--line)'}"></button>`).join('')}</div>
+ <p class="muted" style="margin:10px 0 4px">Top</p><div class="row" style="gap:8px">${['#C4664A','#7C8B6A','#D9B27A'].map((c,i)=>`<button aria-label="Top color ${i+1}" data-av="top:${i}" style="width:30px;height:30px;border-radius:50%;background:${c};border:${A.top===i?'3px solid var(--terra)':'1px solid var(--line)'}"></button>`).join('')}</div></div>
+ <div class="row between" style="margin:16px 0 8px"><b>General photo journey</b></div><div class="strip">${S.journey.map(u=>`<div class="ph" style="background-image:url(${u})"></div>`).join('')}<label class="ph" style="cursor:pointer;border:1.5px dashed var(--sage)">+ Add<input type="file" accept="image/*" data-photo="journey" hidden></label></div>`}
+ if(sc==='report'){const st=S.report;const cnt={};S.logs.forEach(l=>cnt[l.cat]=(cnt[l.cat]||0)+1);
+ return `<div class="top">${back}<h2 style="font-size:24px">Doctor summary report</h2></div>
+ <div class="card steps">${[['Requested','You asked for a summary'],['Hormona drafts','AI organizes logs, products, wearables'],['Nurse practitioner review','A licensed NP checks and annotates'],['Ready to share','Export or send to your clinic']].map((s,i)=>`<div class="step ${st===0?'':i<(st===2?4:2)?'done':i===2?'now':''}"><b></b><span><b style="width:auto;height:auto;border:0;background:none;border-radius:0">${s[0]}</b><br><span class="muted">${s[1]}</span></span></div>`).join('')}</div>
+ ${st===0?`<button class="btn" data-act="req" style="width:100%;margin-top:12px">Request my report</button><p class="muted" style="text-align:center">Ready within 24 hours</p>`:st===1?`<p class="muted" style="text-align:center;margin:12px 0">In review. We'll notify you when it's ready.</p><button class="btn ghost" data-act="ff" style="width:100%">Demo: skip ahead 24 hours</button>`:`
+ <div class="card" style="margin-top:12px"><div class="hand">for your OB-GYN</div><h3 style="margin:4px 0 8px">${esc(S.profile.name)}, ${S.profile.age} · last 3 cycles</h3>
+ <p style="margin:0 0 8px;font-size:14px">Average cycle ${S.profile.cycleLen} days. Self-reported: ${esc(S.profile.conditions.join(', '))}.</p>
+ <b style="font-size:14px">Top symptoms logged</b>${Object.entries(cnt).filter(([k])=>!['food','note'].includes(k)).map(([k,v])=>`<div class="row between muted"><span>${esc(CAT[k]?.[0]||k)}</span><span>${v} logs</span></div>`).join('')}
+ <b style="font-size:14px;display:block;margin-top:8px">Products to discuss</b><div class="muted">Daily Glow Moisturizer (fragrance, propylparaben)</div>
+ <b style="font-size:14px;display:block;margin-top:8px">Wearables</b><div class="muted">${Object.keys(S.devices).filter(k=>S.devices[k]).map(k=>esc(DEVDATA[k])).join('<br>')}</div>
+ <b style="font-size:14px;display:block;margin-top:8px">Questions to ask</b><div class="muted">Could my breakouts be hormonal? Is a thyroid or iron check worth it given low energy?</div>
+ <p class="muted" style="margin-top:10px">Reviewed by a Hormona nurse practitioner (sample). Hormona organizes what you log; it does not diagnose.</p></div>
+ <div class="grid2" style="margin-top:10px"><button class="btn" data-act="copy">Copy summary</button><button class="btn ghost" data-go="care">Share with clinic</button></div>`}`}
+ if(sc==='care'){const t=S.careTab;return `<div class="top">${back}<h2 style="font-size:24px">Doctors and labs</h2><span class="stage">STAGE 2</span></div>
+ <div class="row" style="gap:6px;margin-bottom:12px">${[['doctors','Doctors'],['labs','Labs'],['records','My records']].map(x=>`<button class="chip ${t===x[0]?'on':''}" data-tab="${x[0]}">${x[1]}</button>`).join('')}</div>
+ ${t==='doctors'?`<input class="field" placeholder="What do you need? e.g. PCOS, acne, thyroid" aria-label="Search clinicians"><div class="row" style="gap:6px;flex-wrap:wrap;margin:10px 0">${['OB-GYN','Endocrinology','Nurse practitioner','Dermatology','Nutrition'].map((c,i)=>`<span class="pill ${i<2?'p-terra':'p-line'}">${c}</span>`).join('')}</div>
+ ${S.booked?`<div class="card" style="background:var(--sage-bg);border:0;margin-bottom:10px"><b>Upcoming</b><div>${esc(S.booked)}</div></div>`:''}
+ <div class="stack">${[['Dr. Ana Reyes, MD','OB-GYN · PCOS and hormonal acne','0.8 mi · in-network'],['Jordan Lee, NP','Women\'s health nurse practitioner','Video · in-network'],['Dr. Priya Nair, MD','Endocrinology · thyroid','2.1 mi']].map((d,i)=>`<div class="card"><div class="row between"><span><b>${d[0]}</b><br><span class="muted">${d[1]}<br>${d[2]}</span></span>${i===0?'<span class="pill p-terra">Best match</span>':''}</div>
+ <div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap">${['Thu 4:30 pm','Fri 9:00 am','Mon 1:15 pm'].map(s=>`<button class="chip ${S.slot===d[0]+s?'on':''}" data-slot="${esc(d[0]+'|'+s)}">${s}</button>`).join('')}</div></div>`).join('')}</div>`:''}
+ ${t==='labs'?`<div class="card"><b>Partner labs near you</b><div class="muted">Brooklyn Heights lab · 0.6 mi · open until 6 pm</div><div class="muted">Downtown Brooklyn lab · 1.1 mi · walk-ins</div></div>
+ ${[['2026',[['Thyroid panel','In range'],['Testosterone, total','Flagged high'],['Vitamin D','Low']]],['2025',[['Fasting glucose and insulin','In range'],['Ferritin','In range']]]].map(y=>`<div class="card" style="margin-top:10px"><h3>${y[0]}</h3>${y[1].map(r=>`<div class="row between" style="margin-top:6px"><span>${r[0]}</span><span class="pill ${r[1]==='In range'?'p-sage':'p-terra'}">${r[1]}</span></div>`).join('')}</div>`).join('')}`:''}
+ ${t==='records'?`<div class="card"><b>Your medical history</b><p class="muted" style="margin:4px 0 8px">Upload records so Hormona understands your history.</p>${S.records.map(r=>`<div class="row" style="min-height:40px;border-bottom:1px solid var(--line)">${ico('leaf',18)}<span>${esc(r.n)}</span></div>`).join('')}
+ <label class="btn ghost" style="display:flex;align-items:center;justify-content:center;margin-top:10px">Upload a record<input type="file" id="recup" hidden></label></div>
+ <label class="card row between" style="margin-top:10px"><span><b>Let Hormona learn from my records</b><br><span class="muted">You can turn this off anytime</span></span><input type="checkbox" id="learn" ${S.learn?'checked':''} style="width:22px;height:22px;accent-color:var(--terra)"></label>`:''}
+ <div class="sample">Sample clinicians, labs and results</div>`}
+ if(sc==='circle'){const P=['Walking buddies','PCOS friends','Moms-to-be','Single and 35+','Book club','Cooking','Pilates','Career women','Postpartum'];return `<div class="top">${back}<h2 style="font-size:24px">Hormona Circle</h2><span class="stage" style="background:light-dark(#F6E7C8,#4A3D26);color:light-dark(#7A5715,#F0D39A)">STAGE 3</span></div>
+ <div class="card"><b>What are you looking for?</b><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${P.map(p=>`<button class="chip ${S.prefs.includes(p)?'on':''}" data-pref="${esc(p)}">${p}</button>`).join('')}</div></div>
+ <h3 style="margin:16px 0 8px">Circles for you</h3><div class="grid2">${[['PCOS Circle NYC','128 women · dinner Dec 3'],['Morning movers','Brooklyn · walk Saturday']].map(c=>`<div class="box sage" style="min-height:90px"><h3 style="font-size:16px">${c[0]}</h3><span class="muted">${c[1]}</span></div>`).join('')}</div>
+ <h3 style="margin:16px 0 8px">Women near you</h3><div class="stack">${PEOPLE.map((p,i)=>`<button class="card row" data-prof="${i}" style="text-align:left;width:100%"><span style="width:58px;height:58px;border-radius:50%;background:var(--terra-bg);overflow:hidden;flex:none;display:grid;place-items:center">${avatar(64,false,p.av)}</span><span style="flex:1"><b>${p.n}, ${p.age}</b> <span class="pill p-sage">verified</span><br><span class="muted">${p.hood} · ${p.moment.join(' · ')}</span></span><span class="muted">›</span></button>`).join('')}</div>
+ <h3 style="margin:16px 0 8px">Events</h3><div class="card"><div class="row between"><span>Hormones and your skin, live Q&amp;A</span><span class="pill p-gold">Nov 18</span></div><div class="row between" style="margin-top:8px"><span>Sunday walk and coffee</span><span class="pill p-gold">Nov 22</span></div></div><div class="sample">Sample members and events</div>`}
+ return ''}
+
+function render(){$('#scr').innerHTML=H();const tab={home:'home',routines:'routines',routine:'routines',wear:'routines',device:'routines',avatar:'avatar',log:'avatar',data:'avatar',circle:'circle',profile:'circle'}[S.screen];
+ $('#nav').innerHTML=[['home','Home','home'],['routines','Routines','leaf'],['chat','','mic'],['avatar','You','heart'],['circle','Circle','people']].map(n=>n[0]==='chat'?`<button class="mic" data-go="chat" aria-label="Hey Hormona">${ico('mic',26)}</button>`:`<button class="${tab===n[0]?'on':''}" data-nav="${n[0]}">${ico(n[2])}${n[1]}${n[0]==='circle'?'<sup>S3</sup>':''}</button>`).join('');
+ const N=NOTES[S.screen]||NOTES[S.screen==='wear'?'routines':'home'];$('#notes').innerHTML=`<span class="pill ${N[0]==='Stage 1'?'p-terra':N[0]==='Stage 2'?'p-sage':'p-gold'}">${N[0]}</span><h3 style="margin-top:8px">${N[1]}</h3><ul>${N[2].map(x=>`<li>${x}</li>`).join('')}</ul>`;
+ if(S.screen==='chat'){const sc=$('#scr');sc.scrollTop=sc.scrollHeight}}
+
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-prod]');if(!t)return;const D=t.dataset;
+ if('back' in D){S.screen=S.hist.pop()||'home';render();return}
+ if(D.go)return go(D.go);
+ if(D.nav){S.hist=[];return go(D.nav,false)}
+ if(D.say)return heyHormona(D.say);
+ if(D.prod){S.product=PRODUCTS.find(p=>p.id===D.prod);S.alts=false;return go('result')}
+ if(D.rout){S.rout=D.rout;return go('routine')}
+ if(D.dev){S.devices[D.dev]=!S.devices[D.dev];toast(S.devices[D.dev]?DEV[D.dev][0]+' connected. Hormona now uses this data.':DEV[D.dev][0]+' disconnected');return render()}
+ if(D.av){const [k,v]=D.av.split(':');S.avatar[k]=k==='hair'?v:+v;return render()}
+ if(D.flow){S.flow=D.flow;return render()}
+ if(D.tab){S.careTab=D.tab;return render()}
+ if(D.pref){S.prefs=S.prefs.includes(D.pref)?S.prefs.filter(x=>x!==D.pref):[...S.prefs,D.pref];return render()}
+ if(D.hi){S.hi[D.hi]=true;toast('Hello sent to '+D.hi.split(',')[0]);return render()}
+ if(D.slot){const [doc,s]=D.slot.split('|');S.slot=doc+s;S.booked=doc+' · '+s;toast('Booked: '+doc+', '+s);return render()}
+ if(D.lcat){S.lg.note=$('#lnote')?.value||'';S.lg.cat=D.lcat;S.lg.tag=null;return render()}
+ if(D.ltag){S.lg.note=$('#lnote')?.value||'';S.lg.tag=D.ltag;return render()}
+ if(D.lsev){S.lg.note=$('#lnote')?.value||'';S.lg.sev=D.lsev;return render()}
+ if(D.askcat){go('chat');return heyHormona(`What patterns do you see in my ${CAT[D.askcat][0].toLowerCase()} logs, and how do they line up with my cycle?`)}
+ if(D.device){S.devSel=D.device;return go('device')}
+ if(D.csrc){S.csrc=D.csrc;toast(D.csrc==='manual'?'You will track your cycle manually':'Cycle now synced from '+({clue:'Clue',apple:'Apple Health',oura:'Oura'})[D.csrc]);return render()}
+ if(D.prof!==undefined){S.prof=+D.prof;return go('profile')}
+ if(D.act==='savelog'){const L=S.lg,n=($('#lnote')?.value||'').trim();S.logs.unshift({d:'Today',cat:L.cat,t:(L.tag||CAT[L.cat][0])+' · '+L.sev.toLowerCase()+(n?' · '+n:''),src:'Manual'});S.lg.tag=null;S.lg.note='';toast('Saved to '+CAT[L.cat][0]);return render()}
+ if(D.act==='invite'){toast('Invite sent for a Sunday walk');return}
+ if(D.act==='addroutine'){const k=S.product.into||'skincare';S.routines[k].items.unshift({t:S.product.name,done:false});toast('Added to '+S.routines[k].name);return}
+ if(D.act==='save'){if(!S.saved.includes(S.product.name))S.saved.push(S.product.name);toast('Saved for later');return}
+ if(D.act==='alts'){S.alts=true;return render()}
+ if(D.act==='period'){S.profile.cycleDay=1;S.logs.unshift({d:'Today',cat:'period',t:'Period started'+(S.flow?', '+S.flow.toLowerCase()+' flow':'')});toast('Period logged. Your moon is new again.');return render()}
+ if(D.act==='req'){S.report=1;toast('Requested. Ready within 24 hours.');return render()}
+ if(D.act==='ff'){S.report=2;return render()}
+ if(D.act==='copy'){navigator.clipboard?.writeText($('#scr .card:last-of-type')?.innerText||'').then(()=>toast('Summary copied'),()=>toast('Copy is not available here'));return}
+});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+ if(f.id==='chatf'){const v=$('#chatin').value.trim();if(v)heyHormona(v)}
+ if(f.id==='additem'){const v=$('#itemin').value.trim();if(v){S.routines[S.rout].items.push({t:v,done:false});render()}}
+ if(f.id==='newbox'){const v=$('#boxin').value.trim();if(!v)return;const map=[[/supplement|vitamin|magnesium|meal|food|diet|tea/i,'food'],[/run|yoga|gym|pilates|walk|stretch/i,'workout'],[/hair|scalp/i,'haircare'],[/skin|face|serum|spf/i,'skincare']].find(m=>m[0].test(v));
+  if(map){S.routines[map[1]].items.push({t:v,done:false});toast(`Hormona put "${v}" in ${S.routines[map[1]].name}`)}else{const k=v.toLowerCase().replace(/[^a-z0-9]+/g,'-');S.routines[k]={name:v.charAt(0).toUpperCase()+v.slice(1),items:[],photos:[]};toast(`New box created: ${v}`)}render()}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.tick!==undefined){S.routines[S.rout].items[+t.dataset.tick].done=t.checked}
+ if(t.dataset.photo&&t.files[0]){const u=URL.createObjectURL(t.files[0]);(t.dataset.photo==='journey'?S.journey:S.routines[t.dataset.photo].photos).push(u);render()}
+ if(t.id==='labelup'&&t.files[0]){toast('Reading the label…');setTimeout(()=>{S.product=PRODUCTS[0];S.alts=false;go('result')},900)}
+ if(t.id==='recup'&&t.files[0]){S.records.push({n:t.files[0].name});toast('Record added');render()}
+ if(t.id==='learn'){S.learn=t.checked}
+ if(t.dataset.move&&t.value){const l=S.logs[+t.dataset.move];l.cat=t.value;l.src=(l.src||'Hey Hormona')+', moved by you';toast('Moved to '+CAT[t.value][0]);render()}});
+document.addEventListener('click',e=>{if(e.target.id==='analyze'){const v=$('#paste').value.trim();if(v)analyzePaste(v);else toast('Paste an ingredient list first')}});
+$('#brand').innerHTML=logo(52);
+render();
+}
+</script>
+</body>
+</html>
