@@ -84,7 +84,9 @@
   .c-ochre{background:var(--ochre-soft);border-color:#E3D2B0}.c-ochre .tag{color:var(--ochre);background:#EEE0C4}.c-ochre .first{border-color:#E3D2B0}
   .c-plum{background:#F5EEF3;border-color:#E0CDDA}.c-plum .tag{color:#6E3560;background:#EBDCE6}.c-plum .first{border-color:#E0CDDA}
   .c-teal{background:#EBF2F2;border-color:#C6D9DA}.c-teal .tag{color:#22545B;background:#D7E7E8}.c-teal .first{border-color:#C6D9DA}
-  .gig{border-top:1px solid var(--line);padding-top:28px;display:flex;flex-direction:column;gap:18px;scroll-margin-top:90px}
+  .gig{border-top:1px solid var(--line);padding-top:28px;display:flex;flex-direction:column;gap:12px;scroll-margin-top:90px}
+  .gig .gtext{font-size:16px;color:var(--ink-2);max-width:44rem}
+  .gig .arrowlink{align-self:flex-start;margin-top:0}
   #products{scroll-margin-top:90px}
   .simwrap{background:#EADFD0;border-radius:16px;display:flex;justify-content:center}
   .simwrap iframe{width:100%;max-width:620px;height:880px;border:0;display:block}
@@ -469,7 +471,7 @@
           <p class="b first">Negotiated SaaS and partnership deals with enterprise e-commerce brands across Latin America, including $1M–$5M contracts with strategic regional accounts.</p>
           <p class="b">Led deal strategy for Mexico, Colombia and Peru, and automated the NDA process. CMX Level 2 certified in e-commerce.</p>
           <p class="b">Hosted the weekly all-hands Q&amp;A with C-level leaders for six months, and demoed Pick and Pack, a new product, to the CEO.</p>
-          <p class="acts"><a class="arrowlink" href="#writing" style="color:#2E3A63">See the Pick and Pack demo ↓</a></p>
+          <p class="acts"><a class="arrowlink" href="#writing" style="color:#2E3A63">Talks &amp; demos ↓</a></p>
         </article>
         <article class="card c-green">
           <span class="tag">Law firms · Structure · Detail</span>
@@ -500,7 +502,7 @@
           <p class="rl">Founder · 2024 to present</p>
           <p class="b first">Built a community of 7,000+ followers for people who crave human experiences, around immersive literature, music and live events.</p>
           <p class="b">Created and hosted a Spotify podcast, and designed “Books &amp; Music,” an immersive live event in Bogotá.</p>
-          <p class="acts"><a class="arrowlink" href="#gigantes" style="color:var(--ochre)">Listen to the podcast ↓</a><a class="arrowlink" href="https://www.instagram.com/gigantes_universe/" target="_blank" rel="noopener" style="color:var(--ochre)">Instagram ↗</a></p>
+          <p class="acts"><a class="arrowlink" href="#gigantes" style="color:var(--ochre)">Listen to the podcast intro ↓</a><a class="arrowlink" href="https://www.instagram.com/gigantes_universe/" target="_blank" rel="noopener" style="color:var(--ochre)">Instagram ↗</a></p>
         </article>
       </div>
     </div>
@@ -692,13 +694,10 @@ const VIEW={
     <div class="jobs">${SITE.jobs.map(j=>`<div class="job hov">${j.img?`<span class="mark wide"><img src="${A[j.img]}" alt="${esc(j.org)}"></span>`:mark(j.icon,j.mono)}<div><h4>${esc(j.title)}</h4><span class="org">${esc(j.org)}</span></div><span class="w">${esc(j.w)}</span><div class="ln"><p class="hd">${esc(j.head)}</p><ul>${j.pts.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`).join("")}</div>
 
     <div id="gig" class="gig"><p class="sub">Founder · Gigantes · 2024 to present</p>
-    <p class="subnote">A community I founded for people who crave human experiences, built around immersive literature, music and live events.</p>
-    <div><p class="subnote" style="margin-bottom:10px"><b style="color:var(--ink)">The podcast.</b> Audiobook-style true stories, book reviews and reflections, in Spanish, on Spotify.</p>
-      <p class="listen"><button type="button" class="pbtn" id="pPlay" aria-label="Play the podcast intro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg></button><span class="lt" id="pLabel">Listen to the intro</span><span class="track" aria-hidden="true"><i id="pBar"></i></span><span class="note" id="pTime">0:22</span></p>
-      <div class="eplist">${EPISODES.map(e=>`<div class="ep"><b>${esc(e[0])}</b><span>${esc(e[1])}</span></div>`).join("")}</div>
+      <p class="gtext">A community I founded for people who crave human experiences, built around immersive literature, music and live events. 7,000+ followers on Instagram, an audiobook-style podcast in Spanish on Spotify, and “Books &amp; Music,” a live event in Bogotá.</p>
+      <p class="listen"><button type="button" class="pbtn" id="pPlay" aria-label="Play the podcast intro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg></button><span class="lt" id="pLabel">Listen to the podcast intro</span><span class="track" aria-hidden="true"><i id="pBar"></i></span><span class="note" id="pTime">0:22</span></p>
+      <a class="arrowlink" href="https://www.instagram.com/gigantes_universe/" target="_blank" rel="noopener">Gigantes on Instagram ↗</a>
       <audio id="pAudio" src="${A.intro}" preload="none"></audio></div>
-    <div class="stats"><div class="stat"><b>7,000+</b><span>followers on Instagram</span></div><div class="stat"><b>Podcast</b><span>audiobook-style stories on Spotify</span></div><div class="stat"><b>Live</b><span>“Books &amp; Music” in Bogotá</span></div></div>
-    <a class="arrowlink" href="https://www.instagram.com/gigantes_universe/" target="_blank" rel="noopener">Follow Gigantes on Instagram ↗</a></div>
     <div><p class="sub">Education</p><div class="creds">
       <div class="cred"><img src="${A.johnson}" alt="Cornell SC Johnson College of Business" style="height:44px"><div><b>MBA (STEM), Johnson · Cornell Tech</b><span>Expected May 2027 · VP, Cornell Tech AI Society</span></div></div>
       <div class="cred"><img src="${A.puj}" alt="Pontificia Universidad Javeriana" style="height:52px"><div><b>Bachelor of Laws, Business Law</b><span>Pontificia Universidad Javeriana · Honorable Mention for thesis</span></div></div></div></div>
@@ -721,7 +720,7 @@ const VIEW={
       <div class="feat"><span class="tg">Mastercard</span><h5>Ironclad amendments</h5><span class="rl">Co-designed with the technical and legal ops teams</span><p>An automated workflow for non-material amendments that eased seasonal peaks. I trained the sales teams to use it.</p></div>
       <div class="feat"><span class="tg">VTEX</span><h5>Traffic-light risk matrix</h5><span class="rl">Built it</span><p>A simple risk tool for $1M–$5M contracts, used to close Tier 1 deals.</p></div>
       <div class="feat"><span class="tg">VTEX · Mastercard</span><h5>Playbooks</h5><span class="rl">For business teams and the internal legal team</span><ul><li>VTEX: LATAM playbooks on clause logic and fallbacks</li><li>Mastercard: a playbook for consulting SOWs</li></ul></div>
-      <div class="feat"><span class="tg">VTEX · Mastercard</span><h5>Trainings</h5><span class="rl">For teams and new hires</span><ul><li>VTEX: company-wide Deal Strategy training, and SaaS contracts for Sales and Finance</li><li>Mastercard: SOWs, amendments and incentive agreements</li></ul></div></div></div>`,
+      <div class="feat"><span class="tg">VTEX · Mastercard</span><h5>Trainings</h5><span class="rl">For teams and new hires</span><ul><li>VTEX: company-wide Deal Strategy training, and SaaS contracts for Sales and Finance</li><li>Mastercard: SOWs, amendments and incentive agreements, for the Bogotá Legal Services team of about 18</li></ul></div></div></div>`,
 
   writing:()=>`
     <div class="thesis"><div class="tcover"><span>PONTIFICIA UNIVERSIDAD JAVERIANA</span><span style="font-size:13px">Un estudio sobre las barreras de facto en la vida laboral de las mujeres</span><span>2021</span></div>
@@ -729,8 +728,7 @@ const VIEW={
         <p class="ab">Law thesis co-written with María Camila Mora Castro. We reviewed the international and Colombian guidance on gender equality at work, then interviewed women lawyers at different firms to see which barriers hold up in practice and which new challenges appear.</p>
         <a class="arrowlink" href="thesis.pdf" target="_blank" rel="noopener">Read the thesis (PDF, in Spanish) →</a></div></div>
     <div><p class="sub">Writing</p>${rows([["Gigantes podcast scripts","Audiobook-style true stories, book reviews and reflections","2024–now"],["Book reviews & storytelling","For the Gigantes community on Instagram","2024–now"]])}</div>
-    <div><p class="sub">Talks & teaching</p>${rows([["Weekly all-hands host","Six months at VTEX, leading the Q&A with C-level leaders","VTEX"],["Pick and Pack product demo","Front and back end, to the CEO and the Deal Strategy team","VTEX"],["Deal Strategy training","Company-wide, plus Sales and Finance on SaaS contracts","VTEX"],["Legal Services training","SOWs, amendments and U.S. incentive agreements","Mastercard"]])}</div>
-    <div><p class="sub">What I demoed: VTEX Pick and Pack</p><p class="subnote">VTEX's solution for picking, packing and delivering orders from stores and warehouses. Walk an order through it.</p><div class="pp" id="pp"></div><p class="note" style="margin-top:8px">Illustrative walkthrough based on VTEX's public product description. Not the real app.</p></div>`,
+    <div><p class="sub">Talks & teaching</p>${rows([["Weekly all-hands host","Six months at VTEX, leading the Q&A with C-level leaders","VTEX"],["Pick and Pack product demo","VTEX's solution for picking, packing and delivering orders from stores and warehouses. I demoed the front and back end to the CEO and the Deal Strategy team","VTEX"],["Deal Strategy training","Company-wide, plus Sales and Finance on SaaS contracts","VTEX"],["Legal Services training","Internal training for the Bogotá Legal Services team, about 18 people, on SOWs, amendments and U.S. incentive agreements","Mastercard"]])}</div>`,
 
   offclock:()=>`
     <div><p class="sub">Bookshelf</p><p class="subnote">Historical fiction, fantasy and personal growth. Pick a spine.</p>
@@ -751,7 +749,7 @@ const VIEW={
   now:()=>`<p class="lede">What I'm doing as of December 2026.</p>${rows([["Recruiting for spring 2027 internships and full-time roles from June 2027","Partnerships, deal strategy, strategy and legal engineering, at legal tech, e-commerce and fintech companies","Now"],["Building Hormona beyond the class","A hormone health assistant, with an interactive prototype","2026–27"],["Shipping Unless You Do","A legal tech app on New York estate law, with classmates","Fall 2026"],["Co-leading the Cornell Tech AI Society","Hackathons, conferences and year-round events, as VP","2026–27"],["Building small AI agents","Contracts, email, meal prep and workouts","2026"]])}`
 };
 const AFTER={agents:()=>{wireDemos();wireHormona();},experience:()=>wireGigantes(),
-  writing:()=>wirePP(),offclock:()=>{wireBooks();wireRally();wireBreath();}};
+  offclock:()=>{wireBooks();wireRally();wireBreath();}};
 
 /* ----------------------------- chapters accordion ----------------------------- */
 let stopAll=()=>{};
@@ -885,7 +883,7 @@ function wireGigantes(){
   const audio=$("#pAudio"),btn=$("#pPlay"),bar=$("#pBar");
   const PLAY=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>`,PAUSE=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>`;
   btn.onclick=()=>{if(audio.paused){audio.play().then(()=>{btn.innerHTML=PAUSE;btn.setAttribute("aria-label","Pause");$("#pLabel").textContent="Playing the intro";}).catch(()=>{$("#pTime").textContent="Audio unavailable here";});}else audio.pause();};
-  audio.onpause=audio.onended=()=>{btn.innerHTML=PLAY;btn.setAttribute("aria-label","Play the podcast intro");$("#pLabel").textContent="Listen to the intro";};
+  audio.onpause=audio.onended=()=>{btn.innerHTML=PLAY;btn.setAttribute("aria-label","Play the podcast intro");$("#pLabel").textContent="Listen to the podcast intro";};
   audio.ontimeupdate=()=>{const t=audio.currentTime,d=audio.duration||22;bar.style.width=(t/d*100)+"%";$("#pTime").textContent=`0:${String(Math.floor(t)).padStart(2,"0")} / 0:22`;};
   stopAll=()=>{try{audio.pause();}catch(_){}};
 }
