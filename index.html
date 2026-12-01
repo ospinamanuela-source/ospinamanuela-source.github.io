@@ -84,6 +84,8 @@
   .c-ochre{background:var(--ochre-soft);border-color:#E3D2B0}.c-ochre .tag{color:var(--ochre);background:#EEE0C4}.c-ochre .first{border-color:#E3D2B0}
   .c-plum{background:#F5EEF3;border-color:#E0CDDA}.c-plum .tag{color:#6E3560;background:#EBDCE6}.c-plum .first{border-color:#E0CDDA}
   .c-teal{background:#EBF2F2;border-color:#C6D9DA}.c-teal .tag{color:#22545B;background:#D7E7E8}.c-teal .first{border-color:#C6D9DA}
+  .gig{border-top:1px solid var(--line);padding-top:28px;display:flex;flex-direction:column;gap:18px;scroll-margin-top:90px}
+  #products{scroll-margin-top:90px}
   .simwrap{background:#EADFD0;border-radius:16px;display:flex;justify-content:center}
   .simwrap iframe{width:100%;max-width:620px;height:880px;border:0;display:block}
   @media(max-width:600px){.simwrap{border-radius:12px}.simwrap iframe{height:720px}}
@@ -466,6 +468,8 @@
           <p class="rl">Deal Strategy Attorney · 2022–2024</p>
           <p class="b first">Negotiated SaaS and partnership deals with enterprise e-commerce brands across Latin America, including $1M–$5M contracts with strategic regional accounts.</p>
           <p class="b">Led deal strategy for Mexico, Colombia and Peru, and automated the NDA process. CMX Level 2 certified in e-commerce.</p>
+          <p class="b">Hosted the weekly all-hands Q&amp;A with C-level leaders for six months, and demoed Pick and Pack, a new product, to the CEO.</p>
+          <p class="acts"><a class="arrowlink" href="#writing" style="color:#2E3A63">See the Pick and Pack demo ↓</a></p>
         </article>
         <article class="card c-green">
           <span class="tag">Law firms · Structure · Detail</span>
@@ -496,7 +500,7 @@
           <p class="rl">Founder · 2024 to present</p>
           <p class="b first">Built a community of 7,000+ followers for people who crave human experiences, around immersive literature, music and live events.</p>
           <p class="b">Created and hosted a Spotify podcast, and designed “Books &amp; Music,” an immersive live event in Bogotá.</p>
-          <a class="arrowlink" href="https://www.instagram.com/gigantes_universe/" target="_blank" rel="noopener" style="color:var(--ochre)">Instagram ↗</a>
+          <p class="acts"><a class="arrowlink" href="#gigantes" style="color:var(--ochre)">Listen to the podcast ↓</a><a class="arrowlink" href="https://www.instagram.com/gigantes_universe/" target="_blank" rel="noopener" style="color:var(--ochre)">Instagram ↗</a></p>
         </article>
       </div>
     </div>
@@ -648,12 +652,9 @@ const EPISODES=[["¿Ser libre y olvidado? ¿Ser amado y no ser visto? ¿Amor o p
 
 const CHAPTERS=[
   {id:"deals",t:"Deals & clients",d:"Types of deals, and a few clients"},
-  {id:"experience",t:"Experience",d:"Roles, education and certifications"},
-  {id:"agents",t:"Tools & agents",d:"Try my clause swap, meal prep, email and workout agents"},
-  {id:"legaltech",t:"Unless You Do",d:"A legal tech app on New York estate law"},
-  {id:"hormona",t:"Hormona",d:"A hormone health assistant, with a live prototype"},
+  {id:"experience",t:"Experience",d:"Roles, Gigantes, education and certifications"},
+  {id:"agents",t:"Tools & agents",d:"My agents, Unless You Do and Hormona"},
   {id:"writing",t:"Writing & talks",d:"My thesis, all-hands and the Pick and Pack demo"},
-  {id:"gigantes",t:"Gigantes",d:"The podcast and the community"},
   {id:"offclock",t:"Off the clock",d:"Bookshelf, volleyball and yoga"},
   {id:"now",t:"Now",d:"What I'm doing and what I'm looking for"}
 ];
@@ -689,6 +690,15 @@ const VIEW={
   experience:()=>`
     <p class="lede">Five years of experience after law school, seven in total, across two tech companies and two law firms.</p>
     <div class="jobs">${SITE.jobs.map(j=>`<div class="job hov">${j.img?`<span class="mark wide"><img src="${A[j.img]}" alt="${esc(j.org)}"></span>`:mark(j.icon,j.mono)}<div><h4>${esc(j.title)}</h4><span class="org">${esc(j.org)}</span></div><span class="w">${esc(j.w)}</span><div class="ln"><p class="hd">${esc(j.head)}</p><ul>${j.pts.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`).join("")}</div>
+
+    <div id="gig" class="gig"><p class="sub">Founder · Gigantes · 2024 to present</p>
+    <p class="subnote">A community I founded for people who crave human experiences, built around immersive literature, music and live events.</p>
+    <div><p class="subnote" style="margin-bottom:10px"><b style="color:var(--ink)">The podcast.</b> Audiobook-style true stories, book reviews and reflections, in Spanish, on Spotify.</p>
+      <p class="listen"><button type="button" class="pbtn" id="pPlay" aria-label="Play the podcast intro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg></button><span class="lt" id="pLabel">Listen to the intro</span><span class="track" aria-hidden="true"><i id="pBar"></i></span><span class="note" id="pTime">0:22</span></p>
+      <div class="eplist">${EPISODES.map(e=>`<div class="ep"><b>${esc(e[0])}</b><span>${esc(e[1])}</span></div>`).join("")}</div>
+      <audio id="pAudio" src="${A.intro}" preload="none"></audio></div>
+    <div class="stats"><div class="stat"><b>7,000+</b><span>followers on Instagram</span></div><div class="stat"><b>Podcast</b><span>audiobook-style stories on Spotify</span></div><div class="stat"><b>Live</b><span>“Books &amp; Music” in Bogotá</span></div></div>
+    <a class="arrowlink" href="https://www.instagram.com/gigantes_universe/" target="_blank" rel="noopener">Follow Gigantes on Instagram ↗</a></div>
     <div><p class="sub">Education</p><div class="creds">
       <div class="cred"><img src="${A.johnson}" alt="Cornell SC Johnson College of Business" style="height:44px"><div><b>MBA (STEM), Johnson · Cornell Tech</b><span>Expected May 2027 · VP, Cornell Tech AI Society</span></div></div>
       <div class="cred"><img src="${A.puj}" alt="Pontificia Universidad Javeriana" style="height:52px"><div><b>Bachelor of Laws, Business Law</b><span>Pontificia Universidad Javeriana · Honorable Mention for thesis</span></div></div></div></div>
@@ -701,22 +711,17 @@ const VIEW={
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="seg" role="group" aria-label="Choose a demo" id="demoSeg"><button type="button" data-d="clause" aria-pressed="true">Clause swap</button><button type="button" data-d="meal" aria-pressed="false">Meal prep</button><button type="button" data-d="email" aria-pressed="false">Email assistant</button><button type="button" data-d="gym" aria-pressed="false">Workout</button></div>
       <div id="demoHost"></div></div>
+    <div id="products"><p class="sub">Products I'm building</p><div class="feats">
+      <div class="feat"><span class="tg">Legal tech · Cornell Tech</span><h5>Unless You Do</h5><p>Six quick questions show young adults what New York law decides for them by default, then turn it into a plan and a simple will draft. Built with classmates.</p><p><a class="btn primary" href="unless-you-do/" target="_blank" rel="noopener">Open the app ↗</a></p></div>
+      <div class="feat"><span class="tg">Women's health · Cornell Tech</span><h5>Hormona</h5><p>A hormone health assistant. Talk to it, scan a product, check your routines or request a doctor summary.</p><p><button class="btn primary" type="button" id="hzBtn" aria-expanded="false" aria-controls="hzSim">Try it here</button></p></div></div>
+      <div class="simwrap" id="hzSim" hidden style="margin-top:20px"><iframe title="Hormona interactive prototype" data-src="hormona/"></iframe></div>
+      <p class="note" id="hzNote" hidden>Interactive prototype with sample data. Hormona organizes what you share; it does not diagnose.</p></div>
     <div><p class="sub">Built at work</p><div class="feats">
       <div class="feat"><span class="tg">VTEX</span><h5>NDA automation</h5><span class="rl">A project I worked on</span><p>Automated the NDA process, cutting turnaround from 5 working days to 1 to 3.</p></div>
       <div class="feat"><span class="tg">Mastercard</span><h5>Ironclad amendments</h5><span class="rl">Co-designed with the technical and legal ops teams</span><p>An automated workflow for non-material amendments that eased seasonal peaks. I trained the sales teams to use it.</p></div>
       <div class="feat"><span class="tg">VTEX</span><h5>Traffic-light risk matrix</h5><span class="rl">Built it</span><p>A simple risk tool for $1M–$5M contracts, used to close Tier 1 deals.</p></div>
       <div class="feat"><span class="tg">VTEX · Mastercard</span><h5>Playbooks</h5><span class="rl">For business teams and the internal legal team</span><ul><li>VTEX: LATAM playbooks on clause logic and fallbacks</li><li>Mastercard: a playbook for consulting SOWs</li></ul></div>
       <div class="feat"><span class="tg">VTEX · Mastercard</span><h5>Trainings</h5><span class="rl">For teams and new hires</span><ul><li>VTEX: company-wide Deal Strategy training, and SaaS contracts for Sales and Finance</li><li>Mastercard: SOWs, amendments and incentive agreements</li></ul></div></div></div>`,
-
-  hormona:()=>`
-    <p class="lede">Try Hormona the way a user would: talk to it, scan a product, check your routines, or request a doctor summary.</p>
-    <div class="simwrap"><iframe src="hormona/" title="Hormona interactive prototype" loading="lazy"></iframe></div>
-    <p class="note">Interactive prototype with sample data. Hormona organizes what you share; it does not diagnose.</p>`,
-
-  legaltech:()=>`
-    <p class="lede">Six quick questions show what New York law decides for you by default, then turn it into a plan and a simple will draft.</p>
-    <p><a class="btn primary" href="unless-you-do/" target="_blank" rel="noopener">Open the app ↗</a></p>
-    <p class="note">Built with classmates for our legal tech course at Cornell Tech. Class prototype, not legal advice.</p>`,
 
   writing:()=>`
     <div class="thesis"><div class="tcover"><span>PONTIFICIA UNIVERSIDAD JAVERIANA</span><span style="font-size:13px">Un estudio sobre las barreras de facto en la vida laboral de las mujeres</span><span>2021</span></div>
@@ -726,15 +731,6 @@ const VIEW={
     <div><p class="sub">Writing</p>${rows([["Gigantes podcast scripts","Audiobook-style true stories, book reviews and reflections","2024–now"],["Book reviews & storytelling","For the Gigantes community on Instagram","2024–now"]])}</div>
     <div><p class="sub">Talks & teaching</p>${rows([["Weekly all-hands host","Six months at VTEX, leading the Q&A with C-level leaders","VTEX"],["Pick and Pack product demo","Front and back end, to the CEO and the Deal Strategy team","VTEX"],["Deal Strategy training","Company-wide, plus Sales and Finance on SaaS contracts","VTEX"],["Legal Services training","SOWs, amendments and U.S. incentive agreements","Mastercard"]])}</div>
     <div><p class="sub">What I demoed: VTEX Pick and Pack</p><p class="subnote">VTEX's solution for picking, packing and delivering orders from stores and warehouses. Walk an order through it.</p><div class="pp" id="pp"></div><p class="note" style="margin-top:8px">Illustrative walkthrough based on VTEX's public product description. Not the real app.</p></div>`,
-
-  gigantes:()=>`
-    <p class="lede">A community for people who crave human experiences, built around immersive literature, music and live events.</p>
-    <div><p class="sub">The podcast</p><p class="subnote">Audiobook-style true stories, book reviews and reflections, in Spanish, on Spotify.</p>
-      <p class="listen"><button type="button" class="pbtn" id="pPlay" aria-label="Play the podcast intro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg></button><span class="lt" id="pLabel">Listen to the intro</span><span class="track" aria-hidden="true"><i id="pBar"></i></span><span class="note" id="pTime">0:22</span></p>
-      <div class="eplist">${EPISODES.map(e=>`<div class="ep"><b>${esc(e[0])}</b><span>${esc(e[1])}</span></div>`).join("")}</div>
-      <audio id="pAudio" src="${A.intro}" preload="none"></audio></div>
-    <div class="stats"><div class="stat"><b>7,000+</b><span>followers on Instagram</span></div><div class="stat"><b>Podcast</b><span>audiobook-style stories on Spotify</span></div><div class="stat"><b>Live</b><span>“Books &amp; Music” in Bogotá</span></div></div>
-    <a class="arrowlink" href="https://www.instagram.com/gigantes_universe/" target="_blank" rel="noopener">Follow Gigantes on Instagram ↗</a>`,
 
   offclock:()=>`
     <div><p class="sub">Bookshelf</p><p class="subnote">Historical fiction, fantasy and personal growth. Pick a spine.</p>
@@ -754,8 +750,8 @@ const VIEW={
 
   now:()=>`<p class="lede">What I'm doing as of December 2026.</p>${rows([["Recruiting for spring 2027 internships and full-time roles from June 2027","Partnerships, deal strategy, strategy and legal engineering, at legal tech, e-commerce and fintech companies","Now"],["Building Hormona beyond the class","A hormone health assistant, with an interactive prototype","2026–27"],["Shipping Unless You Do","A legal tech app on New York estate law, with classmates","Fall 2026"],["Co-leading the Cornell Tech AI Society","Hackathons, conferences and year-round events, as VP","2026–27"],["Building small AI agents","Contracts, email, meal prep and workouts","2026"]])}`
 };
-const AFTER={agents:()=>wireDemos(),
-  writing:()=>wirePP(),gigantes:()=>wireGigantes(),offclock:()=>{wireBooks();wireRally();wireBreath();}};
+const AFTER={agents:()=>{wireDemos();wireHormona();},experience:()=>wireGigantes(),
+  writing:()=>wirePP(),offclock:()=>{wireBooks();wireRally();wireBreath();}};
 
 /* ----------------------------- chapters accordion ----------------------------- */
 let stopAll=()=>{};
@@ -884,6 +880,7 @@ function wirePP(){
   render();
 }
 
+function wireHormona(open){const b=$("#hzBtn"),w=$("#hzSim"),n=$("#hzNote");if(!b)return;const set=on=>{if(on){const f=w.querySelector("iframe");if(!f.src)f.src=f.dataset.src;}w.hidden=!on;n.hidden=!on;b.setAttribute("aria-expanded",String(on));b.textContent=on?"Hide prototype":"Try it here";};b.onclick=()=>set(w.hidden);if(open){set(true);requestAnimationFrame(()=>$("#products").scrollIntoView({behavior:RM?"auto":"smooth",block:"start"}));}}
 function wireGigantes(){
   const audio=$("#pAudio"),btn=$("#pPlay"),bar=$("#pBar");
   const PLAY=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>`,PAUSE=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>`;
@@ -944,8 +941,11 @@ form.addEventListener("submit",async e=>{e.preventDefault();const th=$("#mfThank
     th.textContent="Your email app should open with your note ready to send.";}
   th.hidden=false;setTimeout(()=>th.hidden=true,6000);});
 
-const h0=location.hash.slice(1);if(CHAPTERS.some(c=>c.id===h0))openChap(h0,true);
-addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(CHAPTERS.some(c=>c.id===h)){const b=document.querySelector(`#ch-${h} .chap-btn`);if(b.getAttribute("aria-expanded")!=="true")openChap(h,true);}});
+const ALIAS={hormona:"agents",legaltech:"agents",products:"agents",gigantes:"experience"};
+function goHash(h){const id=ALIAS[h]||h;if(!CHAPTERS.some(c=>c.id===id))return;const b=document.querySelector(`#ch-${id} .chap-btn`);const sub=h!==id;if(b.getAttribute("aria-expanded")!=="true")openChap(id,!sub);
+  if(h==="hormona")wireHormona(true);else if(sub){const el=h==="gigantes"?$("#gig"):$("#products");if(el)requestAnimationFrame(()=>el.scrollIntoView({behavior:RM?"auto":"smooth",block:"start"}));}}
+goHash(location.hash.slice(1));
+addEventListener("hashchange",()=>goHash(location.hash.slice(1)));
 $("#yr").textContent=new Date().getFullYear();
 </script>
 
